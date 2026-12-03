@@ -275,23 +275,31 @@ function createGame(canvas, opts) {
     {type:'acc', title:'إكسسوارات', opts:[{v:'none',l:'بدون',p:0},{v:'headband',l:'رباط رأس',p:40},{v:'cap',l:'قبعة',p:60},{v:'scarf',l:'وشاح',p:70},{v:'cape',l:'عباءة بطل',p:100}]},
     {type:'glasses', title:'النظارات', opts:[{v:'none',l:'بدون',p:0},{v:'round',l:'دائرية',p:50},{v:'shades',l:'شمسية',p:80},{v:'gold',l:'ذهبية',p:120}]}
   ];
+  let tryOpt = null; // look item being previewed before buying: {type, o, key}
   function drawLook() {
     const base = curCh(), cur = save.looks[save.ch] || {};
-    drawHero(ctx, heroLook(base, cur), 120, 330, 3.3, {yaw:50 + Math.sin(t*0.02)*35, t, blink:blinkAt(t), look:{x:Math.sin(t*0.03),y:0.1}});
+    const shown = Object.assign({}, cur); if (tryOpt) { if (tryOpt.o.v === undefined) delete shown[tryOpt.type]; else shown[tryOpt.type] = tryOpt.o.v; }
+    drawHero(ctx, heroLook(base, shown), 120, 330, 3.3, {yaw:50 + Math.sin(t*0.02)*35, t, blink:blinkAt(t), look:{x:Math.sin(t*0.03),y:0.1}});
     text(base.name, 120, 365, 22, '#fff');
     LOOK_ROWS.forEach((row, ri) => {
       const y = 40 + ri*62; text(row.title, 790, y+13, 16, '#ffd400', 'right');
       row.opts.forEach((o, i) => {
         const x = 260 + i*66, key = row.type+':'+o.v, owned = o.p === 0 || save.owned.includes(key), sel = cur[row.type] === o.v || (o.v === undefined && cur[row.type] === undefined);
         button(x, y+18, 60, 42, '', () => {
-          if (!owned) { if (save.coins < o.p) { say('جنيهات غير كافية'); return; } save.coins -= o.p; save.owned.push(key); beep(900,0.2); say('تم الشراء!'); }
-          const L = save.looks[save.ch] = save.looks[save.ch] || {}; if (o.v === undefined) delete L[row.type]; else L[row.type] = o.v; persist(); }, sel ? '#3a7d44' : (owned ? '#2e5c8a' : '#3a3f6b'));
+          if (!owned) { tryOpt = {type:row.type, o, key}; say('تجربة: اضغط شراء للتثبيت'); return; }
+          tryOpt = null; const L = save.looks[save.ch] = save.looks[save.ch] || {}; if (o.v === undefined) delete L[row.type]; else L[row.type] = o.v; persist(); }, sel ? '#3a7d44' : (owned ? '#2e5c8a' : '#3a3f6b'));
         if (o.c) { ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(x+30, y+33, 10, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); if (!o.l && o.v === undefined) text('أصلي', x+30, y+37, 11, '#fff'); }
         else text(o.l, x+30, y+36, o.l.length > 5 ? 10 : 12, '#fff');
         text(sel ? '✔' : (owned ? '' : o.p), x+30, y+54, 12, sel ? '#a8ffb0' : '#ffd400');
       });
     });
-    button(30, 396, 140, 44, '◀ رجوع', () => go('menu'), '#555', 20);
+    if (tryOpt) {
+      const o = tryOpt.o;
+      text('تجربة قبل الشراء', 120, 80, 18, '#ffe9a0');
+      button(30, 120, 180, 50, 'شراء بـ '+o.p+' جنيه', () => { if (save.coins < o.p) { say('جنيهات غير كافية'); return; } save.coins -= o.p; save.owned.push(tryOpt.key); const L = save.looks[save.ch] = save.looks[save.ch] || {}; if (o.v === undefined) delete L[tryOpt.type]; else L[tryOpt.type] = o.v; tryOpt = null; persist(); beep(900,0.2); say('تم الشراء!'); }, '#3a7d44', 18);
+      button(30, 180, 180, 40, 'إلغاء التجربة', () => { tryOpt = null; }, '#8a3a3a', 16);
+    }
+    button(30, 396, 140, 44, '◀ رجوع', () => { tryOpt = null; go('menu'); }, '#555', 20);
   }
   function drawCredits() {
     ctx.fillStyle = '#1b1f3b'; ctx.fillRect(0,0,800,VH); text('المصادر والحقوق', 400, 50, 32, '#fff');
