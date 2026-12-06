@@ -177,8 +177,21 @@ function createGame(canvas, opts) {
     ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineJoin = 'round'; ctx.strokeText(s,x,y); ctx.fillStyle = col||'#fff'; ctx.fillText(s,x,y);
   }
   function button(x, y, w, h, label, fn, col, size) {
-    btns.push({x,y,w,h,fn}); ctx.fillStyle = col || '#2fa8a8'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,14) : ctx.rect(x,y,w,h); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.stroke(); text(label, x+w/2, y+h/2+(size||24)*0.35, size||24, '#fff');
+    btns.push({x,y,w,h,fn});
+    const base = col || '#2fa8a8';
+    ctx.save();
+    // soft shadow under the button so it lifts off the photo
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = base; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,14) : ctx.rect(x,y,w,h); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    // glossy sheen: light at the top, darker at the bottom
+    const gl = ctx.createLinearGradient(0, y, 0, y+h);
+    gl.addColorStop(0, 'rgba(255,255,255,.38)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,.22)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,h,14) : ctx.rect(x,y,w,h); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x+1,y+1,w-2,h-2,13) : ctx.rect(x+1,y+1,w-2,h-2); ctx.stroke();
+    ctx.restore();
+    text(label, x+w/2, y+h/2+(size||24)*0.35, size||24, '#fff');
   }
   function pound(x, y, r, sq) { sq = sq || 1; ctx.save(); ctx.translate(x, y); ctx.scale(sq, 1); ctx.fillStyle = '#c9a227'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r-1, 0, 7); ctx.fill(); ctx.fillStyle = '#aab4bd'; ctx.beginPath(); ctx.arc(0, 0, r*0.62, 0, 7); ctx.fill(); ctx.fillStyle = '#dfe6ec'; ctx.beginPath(); ctx.arc(-r*0.12, -r*0.12, r*0.5, 0, 7); ctx.fill(); ctx.fillStyle = '#7b5a00'; ctx.font = 'bold '+Math.round(r*0.9)+'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('١', 0, r*0.32); ctx.restore(); }
   function coinIcon(x, y) { pound(x, y, 10); }

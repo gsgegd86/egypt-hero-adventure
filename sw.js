@@ -1,6 +1,6 @@
 // Offline: the whole game is precached on install, so it opens and plays with no connection.
 // Bump VERSION whenever files change: the old cache is dropped on activate.
-const VERSION = 'gharbia-2026-12-06c';
+const VERSION = 'gharbia-2026-12-06d';
 const CACHE = 'hero-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'game.js', 'art.js', 'hero.js', 'data.js', 'levels.js', 'manifest.json',
