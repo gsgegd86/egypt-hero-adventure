@@ -38,6 +38,22 @@ function photoFor(theme) {
   if (!PHOTO_IMGS[theme]) { const i = new Image(); i.src = PHOTOS[theme]; PHOTO_IMGS[theme] = i; }
   const i = PHOTO_IMGS[theme]; return i.complete && i.naturalWidth ? i : null;
 }
+// Mirrored tile: the photo, then the same photo flipped, in one canvas. Tiling this
+// makes the repeat seamless instead of showing a hard cut where one copy ends.
+const PHOTO_TILES = {};
+function photoTile(theme, ph, w, B) {
+  const key = theme + '|' + Math.round(w) + '|' + B;
+  let tile = PHOTO_TILES[key];
+  if (!tile || tile.width < 2) {
+    tile = PHOTO_TILES[key] = document.createElement('canvas');
+    tile.width = Math.max(2, Math.round(2 * w)); tile.height = B;
+    const g = tile.getContext('2d');
+    g.drawImage(ph, 0, 0, tile.width / 2, B);
+    g.save(); g.translate(tile.width, 0); g.scale(-1, 1);
+    g.drawImage(ph, 0, 0, tile.width / 2, B); g.restore();
+  }
+  return tile;
+}
 function drawAmbient(c, theme, cam, t, VW, B) {
   const rnd = n => { const x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); };
   // plane crossing the sky
@@ -75,8 +91,8 @@ function drawScene(c, theme, cam, t, VW, VH) {
   const B = 384; // ground top line
   const ph = photoFor(theme);
   if (ph) { // real photo backdrop (Wikimedia Commons), parallax
-    const w = ph.width * B / ph.height, off = -((cam*0.22) % w);
-    c.drawImage(ph, off, 0, w, B); c.drawImage(ph, off + w, 0, w, B); if (off + 2*w < VW) c.drawImage(ph, off + 2*w, 0, w, B);
+    const w = ph.width * B / ph.height, tw = 2 * w, tile = photoTile(theme, ph, w, B), off = -((cam*0.22) % tw);
+    c.drawImage(tile, off, 0, tw, B); c.drawImage(tile, off + tw, 0, tw, B); if (off + 2*tw < VW) c.drawImage(tile, off + 2*tw, 0, tw, B);
     c.fillStyle = 'rgba(0,0,0,.0)'; c.fillRect(0, 0, VW, B);
     drawAmbient(c, theme, cam, t, VW, B);
     const vg2 = c.createRadialGradient(VW/2, VH/2, VH*0.5, VW/2, VH/2, VW*0.7); vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = vg2; c.fillRect(0, 0, VW, VH);
