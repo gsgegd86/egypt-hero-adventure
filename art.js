@@ -188,11 +188,11 @@ function drawWeaponHeld(c, w, x, y, face, atkT) {
   c.restore();
 }
 function drawEnemyArt(c, e, t, camx) {
-  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 25;
+  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 30;
   const pal = [['#e8913a','#a85a14'],['#3fb7a8','#1f7a70'],['#e5484d','#9a1f2a'],['#8d98a8','#4c5668'],['#4a8fe8','#2557a8'],
                ['#f7f7f2','#b9b9ab'],['#c9903f','#7a4a1e'],['#5fa8d3','#255e7a'],['#ffd400','#2a2a2a'],['#e8e0cc','#9a8f74'],
                ['#5fbb46','#226b1e'],['#2f7a52','#153f28'],['#f6f6f0','#a8a89c'],['#c2c93e','#5f6a12'],['#e79a3c','#8a4a12'],
-               ['#59b7d8','#1e5a7a'],['#e8603c','#8a2412'],['#ffffff','#a8b4c0'],['#e88ab8','#8a2a5a'],['#9a6ad8','#4a2a8a'],['#b98a4a','#6b4a1e'],['#f2d21e','#3a3a10'],['#6fae4a','#2a5a1a'],['#8a6a4a','#4a3018'],['#5a4a6a','#241a2a']][k];
+               ['#59b7d8','#1e5a7a'],['#e8603c','#8a2412'],['#ffffff','#a8b4c0'],['#e88ab8','#8a2a5a'],['#9a6ad8','#4a2a8a'],['#b98a4a','#6b4a1e'],['#f2d21e','#3a3a10'],['#6fae4a','#2a5a1a'],['#8a6a4a','#4a3018'],['#5a4a6a','#241a2a'],['#e0a34a','#8a5a1a'],['#c8ccd4','#6a7280'],['#6fc44a','#2a6a1e'],['#3ad0e0','#1a7a8a'],['#c25a2a','#6a2a10']][k];
   if (!e.alive) { if (e.sq < 20) { c.fillStyle = pal[0]; c.fillRect(x-2, y+18, e.w+4, 6); c.fillStyle = pal[1]; c.fillRect(x-2, y+22, e.w+4, 2); } return; }
   const w = Math.sin(t*0.3)*2, d = Math.sign(e.vx) || 1, bob = Math.sin(t*0.2+e.x)*1.2;
   c.save(); c.translate(x+13, y+12+bob);
@@ -344,6 +344,39 @@ function drawEnemyArt(c, e, t, camx) {
     c.fillStyle = pal[1]; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(s*18, -10-bf, s*22, 2); c.quadraticCurveTo(s*14, 2+bf*0.3, s*4, 6); c.fill(); }
     c.fillStyle = pal[0]; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s*7, -10); c.lineTo(s*9, -17); c.lineTo(s*3, -12); c.fill(); }
     eyes(2); c.fillStyle = '#fff'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s*3, 5); c.lineTo(s*5, 9); c.lineTo(s*1, 7); c.fill(); }
+  } else if (k === 25) { // street cat (Qalyubia)
+    body(13, 10); c.fillStyle = pal[0]; c.beginPath(); c.moveTo(-11, -8); c.lineTo(-6, -19); c.lineTo(-2, -9); c.fill();
+    c.beginPath(); c.moveTo(2, -9); c.lineTo(6, -19); c.lineTo(11, -8); c.fill();
+    c.strokeStyle = pal[0]; c.lineWidth = 3; c.beginPath(); c.moveTo(-12, 5); c.quadraticCurveTo(-22, 2+Math.sin(t*0.4)*6, -20, -6); c.stroke();
+    eyes(1); c.fillStyle = '#f7b8c8'; c.beginPath(); c.arc(d*14, 2, 2, 0, 7); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 1; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(d*13, 3); c.lineTo(d*22, 3+s*4); c.stroke(); }
+  } else if (k === 26) { // pigeon (Qalyubia)
+    body(12, 10); const pw = Math.sin(t*0.6)*8;
+    c.fillStyle = pal[1]; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(s*16, -6-pw, s*20, 4); c.quadraticCurveTo(s*10, 5, 0, 6); c.fill(); }
+    c.fillStyle = pal[0]; c.beginPath(); c.ellipse(0, -10, 7, 6, 0, 0, 7); c.fill();
+    c.fillStyle = '#6a7280'; c.beginPath(); c.arc(d*9, -12, 4, 0, 7); c.fill();
+    c.fillStyle = '#f2c14e'; c.beginPath(); c.moveTo(d*12, -12); c.lineTo(d*18, -10); c.lineTo(d*12, -8); c.fill();
+    eyes(1); c.fillStyle = '#9ad7c8'; c.beginPath(); c.ellipse(0, -3, 6, 3, 0, 0, 7); c.fill();
+  } else if (k === 27) { // frog (Qalyubia)
+    body(14, 9); const hop = Math.abs(Math.sin(t*0.3))*3;
+    c.fillStyle = pal[1]; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s*11, 8-hop, 6, 4, 0, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; for (const ex of [-6, 6]) { c.beginPath(); c.arc(ex, -9, 5, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(ex+d, -8, 2.4, 0, 7); c.fill(); c.fillStyle = '#fff'; }
+    c.strokeStyle = pal[1]; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, 3); c.quadraticCurveTo(0, 7, 4, 3); c.stroke();
+  } else if (k === 28) { // dragonfly (Qalyubia)
+    c.fillStyle = pal[1]; c.beginPath(); c.ellipse(0, 2, 14, 5, 0, 0, 7); c.fill();
+    c.fillStyle = pal[0]; c.beginPath(); c.ellipse(d*9, 0, 6, 5, 0, 0, 7); c.fill();
+    const dw = Math.sin(t*1.1)*5;
+    c.fillStyle = 'rgba(210,240,255,.55)'; for (const s of [-1, 1]) { for (const off of [-6, 4]) { c.beginPath(); c.ellipse(off, -6-dw*0.3, 11, 3.4, s*0.35, 0, 7); c.fill(); } }
+    for (const ex of [d*10, d*6]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, -1, 2.6, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(ex, -1, 1.4, 0, 7); c.fill(); }
+    c.strokeStyle = pal[1]; c.lineWidth = 2; c.beginPath(); c.moveTo(-13, 3); c.lineTo(-19, 6+Math.sin(t*0.4)*2); c.stroke();
+  } else if (k === 29) { // scorpion (Qalyubia)
+    body(11, 8); c.fillStyle = pal[1];
+    for (let q = -2; q <= 2; q++) { c.beginPath(); c.ellipse(q*5, 5, 3.4, 3, 0, 0, 7); c.fill(); }
+    c.fillStyle = pal[0]; c.beginPath(); c.ellipse(0, -2, 9, 7, 0, 0, 7); c.fill();
+    c.strokeStyle = pal[0]; c.lineWidth = 3; c.beginPath(); c.moveTo(-8, -3); c.quadraticCurveTo(-18, -6, -14, -15); c.stroke();
+    c.fillStyle = '#f2c14e'; c.beginPath(); c.arc(-14, -17, 3.4, 0, 7); c.fill();
+    c.strokeStyle = pal[1]; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s*8, 4); c.lineTo(s*14, 9); c.stroke(); }
+    for (const ex of [-4, 4]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, -5, 3, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(ex, -4, 1.6, 0, 7); c.fill(); }
   } else { // bandaged mummy
     body(12, 14);
     c.strokeStyle = '#cfc7ae'; c.lineWidth = 2.4;
@@ -418,12 +451,30 @@ function drawBullBoss(c, b, t, x, y, w, h, flash) { // ثور الشرقية: ق
   c.strokeStyle = dark; c.lineWidth = 3; c.beginPath(); c.moveTo(w*0.16, -h*0.28); c.lineTo(w*0.3, -h*0.2); c.moveTo(w*0.48, -h*0.26); c.lineTo(w*0.34, -h*0.2); c.stroke();
   c.restore();
 }
+function drawCatfishBoss(c, b, t, x, y, w, h, flash) { // قرموط القليوبية: شنب وذيل طويل
+  const body = flash ? '#fff' : (b.enraged ? '#4a4030' : '#2f2a20');
+  const dark = flash ? '#fff' : (b.enraged ? '#2a2016' : '#17140e');
+  c.save(); c.translate(x + w/2, y + h/2); c.scale(b.face || 1, 1);
+  c.strokeStyle = body; c.lineWidth = 7; c.beginPath(); c.moveTo(-w*0.45, h*0.1); c.quadraticCurveTo(-w*0.85, h*0.15+Math.sin(t*0.2)*7, -w*0.95, -h*0.05); c.stroke();
+  c.fillStyle = dark; c.beginPath(); c.moveTo(-w*0.9, -h*0.02); c.lineTo(-w*1.15, -h*0.3); c.lineTo(-w*1.12, h*0.16); c.fill();
+  c.fillStyle = body; c.beginPath(); c.ellipse(0, h*0.02, w*0.5, h*0.4, 0, 0, 7); c.fill();
+  c.fillStyle = flash ? '#fff' : '#c9b98a'; c.beginPath(); c.ellipse(w*0.04, h*0.22, w*0.4, h*0.16, 0, 0, 7); c.fill();
+  c.fillStyle = dark; c.beginPath(); c.moveTo(-w*0.1, -h*0.34); c.lineTo(w*0.12, -h*0.7); c.lineTo(w*0.3, -h*0.3); c.fill();
+  c.fillStyle = body; c.beginPath(); c.ellipse(w*0.4, -h*0.08, w*0.24, h*0.24, 0, 0, 7); c.fill();
+  c.strokeStyle = dark; c.lineWidth = 2.4;
+  for (const wy of [-0.22, -0.06]) { c.beginPath(); c.moveTo(w*0.56, wy*h); c.quadraticCurveTo(w*0.85, wy*h-8+Math.sin(t*0.25)*4, w*1.0, wy*h-14); c.stroke(); }
+  c.fillStyle = dark; c.beginPath(); c.ellipse(w*0.62, h*0.12, w*0.14, h*0.09, 0, 0, 7); c.fill();
+  for (const ex of [w*0.3, w*0.48]) { c.fillStyle = '#0a0a0a'; c.beginPath(); c.arc(ex, -h*0.18, 6, 0, 7); c.fill(); c.fillStyle = (t>>3)&1 ? '#ffd400' : '#fff8c8'; c.beginPath(); c.arc(ex, -h*0.18, 3, 0, 7); c.fill(); }
+  c.fillStyle = dark; for (let q = 0; q < 4; q++) { const bx = -w*0.3 + q*w*0.18; c.beginPath(); c.ellipse(bx, -h*0.3, w*0.05, h*0.06, 0.3, 0, 7); c.fill(); }
+  c.restore();
+}
 function drawBossArt(c, b, t, camx, kind) {
   const x = b.x - camx, y = b.y, w = b.w, h = b.h, flash = b.hurt > 0 && (t>>1)&1;
   if (kind === 1) { drawTextileBoss(c, b, t, x, y, w, h, flash); return; }
   if (kind === 2) { drawCrocBoss(c, b, t, x, y, w, h, flash); return; }
   if (kind === 3) { drawSharkBoss(c, b, t, x, y, w, h, flash); return; }
   if (kind === 4) { drawBullBoss(c, b, t, x, y, w, h, flash); return; }
+  if (kind === 5) { drawCatfishBoss(c, b, t, x, y, w, h, flash); return; }
   c.save(); c.translate(x + w/2, y + h/2);
   const body = flash ? '#fff' : (b.enraged ? '#c0392b' : '#2e7d6b');
   c.scale(b.face || 1, 1);

@@ -39,12 +39,18 @@ const CREDITS = [
   {level:'العاشر من رمضان', title:'مدخل مدينة العاشر من رمضان.jpg', author:'كريم رائد', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:مدخل_مدينة_العاشر_من_رمضان.jpg'},
   {level:'صان الحجر', title:'صان الحجر.jpg', author:'Sherin elsayed', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:صان_الحجر.jpg'},
   {level:'طريق الشرقية', title:'محافظة الشرقية - الزقازيق - أول طريق المنصورة.jpg', author:'Dr.walid reda ashour', license:'CC BY-SA 3.0', url:'https://commons.wikimedia.org/wiki/File:محافظة_الشرقية_-_الزقازيق_-_أول_طريق_المنصورة.jpg'},
+  {level:'بنها', title:'Banha-st.jpg', author:'Faris knight', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Banha-st.jpg'},
+  {level:'شبرا الخيمة', title:'شارع عبد الرؤوف من شرفة 01.jpg', author:'ديفيد عادل وهبة خليل 2', license:'CC0', url:'https://commons.wikimedia.org/wiki/File:شارع_عبد_الرؤوف_من_شرفة_01.jpg'},
+  {level:'الخانكة', title:'Al khanka,Egypt.jpg', author:'Osamaelmasryosama', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Al_khanka,Egypt.jpg'},
+  {level:'القناطر الخيرية', title:'El Qanater El Khayreya , photo by Hatem Moushir 16.jpg', author:'Hatem Moushir', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:El_Qanater_El_Khayreya_,_photo_by_Hatem_Moushir_16.jpg'},
+  {level:'نيل القليوبية', title:'Nile river, Banha.jpg', author:'Farah Moustafa Sami', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Nile_river,_Banha.jpg'},
 ];
 const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.jpg', desouk:'bg_desouk.jpg', burullus:'bg_burullus.jpg',
   tanta:'bg_tanta.jpg', samannoud:'bg_samannoud.jpg', kafrzayat:'bg_kafrzayat.jpg', mahalla:'bg_mahalla.jpg', nile:'bg_nile.jpg',
   mansoura:'bg_mansoura.jpg', talkha:'bg_talkha.jpg', mitghamr:'bg_mitghamr.jpg', belqas:'bg_belqas.jpg', nilemansoura:'bg_nilemansoura.jpg',
   damietta:'bg_damietta.jpg', raselbar:'bg_raselbar.jpg', faraskour:'bg_faraskour.jpg', kafrsaad:'bg_kafrsaad.jpg', niledamietta:'bg_niledamietta.jpg',
-  zagazig:'bg_zagazig.jpg', bilbeis:'bg_bilbeis.jpg', ramadan10:'bg_ramadan10.jpg', sanelagar:'bg_sanelagar.jpg', sharqiaroad:'bg_sharqiaroad.jpg' };
+  zagazig:'bg_zagazig.jpg', bilbeis:'bg_bilbeis.jpg', ramadan10:'bg_ramadan10.jpg', sanelagar:'bg_sanelagar.jpg', sharqiaroad:'bg_sharqiaroad.jpg',
+  banha:'bg_banha.jpg', shubra:'bg_shubra.jpg', khanka:'bg_khanka.jpg', qanater:'bg_qanater.jpg', nileqalyubia:'bg_nileqalyubia.jpg' };
 
 const SOUND_CREDITS = [
   {name:'زقزقة عصافير', title:'Birds chirping in a garden.ogg', author:'Akum20', license:'CC0'},
@@ -56,6 +62,6 @@ const SOUND_CREDITS = [
 const SCENE_SOUNDS = { fuwwah:{birds:.35,traffic:.25,crowd:.15}, desouk:{birds:.3,traffic:.3,crowd:.25}, baltim:{birds:.2,water:.45}, city:{traffic:.4,crowd:.25,birds:.15}, burullus:{water:.5,birds:.15},
   tanta:{traffic:.4,crowd:.3,birds:.12}, samannoud:{traffic:.35,crowd:.28,birds:.15}, kafrzayat:{birds:.25,traffic:.3,water:.18}, mahalla:{traffic:.4,crowd:.3,birds:.1}, nile:{water:.5,birds:.12},
   mansoura:{traffic:.4,crowd:.3,birds:.15}, talkha:{traffic:.35,crowd:.3,birds:.15}, mitghamr:{traffic:.3,crowd:.25,birds:.2}, belqas:{birds:.35,water:.2,traffic:.12}, nilemansoura:{water:.5,birds:.12},
-  damietta:{traffic:.35,crowd:.3,birds:.15}, raselbar:{water:.45,birds:.3,crowd:.2}, faraskour:{birds:.3,water:.25,traffic:.18}, kafrsaad:{traffic:.3,birds:.25,crowd:.2}, niledamietta:{water:.5,birds:.12}, zagazig:{traffic:.4,crowd:.3,birds:.12}, bilbeis:{water:.25,traffic:.3,birds:.2}, ramadan10:{traffic:.45,crowd:.25,birds:.1}, sanelagar:{birds:.35,traffic:.15}, sharqiaroad:{traffic:.35,birds:.3,water:.2} };
+  damietta:{traffic:.35,crowd:.3,birds:.15}, raselbar:{water:.45,birds:.3,crowd:.2}, faraskour:{birds:.3,water:.25,traffic:.18}, kafrsaad:{traffic:.3,birds:.25,crowd:.2}, niledamietta:{water:.5,birds:.12}, zagazig:{traffic:.4,crowd:.3,birds:.12}, bilbeis:{water:.25,traffic:.3,birds:.2}, ramadan10:{traffic:.45,crowd:.25,birds:.1}, sanelagar:{birds:.35,traffic:.15}, sharqiaroad:{traffic:.35,birds:.3,water:.2}, banha:{traffic:.45,crowd:.3,birds:.15}, shubra:{traffic:.5,crowd:.35,birds:.08}, khanka:{traffic:.3,birds:.25}, qanater:{water:.45,birds:.3,crowd:.2}, nileqalyubia:{water:.55,birds:.15} };
 // Journey order of all 27 governorates. A governorate becomes playable when a chapter with the same Arabic name exists in CHAPTERS (levels.js).
 const ALL_GOVERNORATES = ['كفر الشيخ','الغربية','الدقهلية','دمياط','الشرقية','المنوفية','القليوبية','البحيرة','الإسكندرية','مطروح','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','القاهرة','الجيزة','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
