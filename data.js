@@ -13,6 +13,8 @@ const WEAPONS = [
 ];
 const DEFAULT_KEYS = {left:['ArrowLeft','KeyA'], right:['ArrowRight','KeyD'], jump:['ArrowUp','KeyW','Space'], attack:['KeyX','KeyJ']};
 // Image credits (all from Wikimedia Commons, free licences). Shown in the game under "المصادر".
+// Backgrounds are cropped/resized for gameplay. Faraskour is a historical illustration, not a photograph.
+// 2026-12-06: edge signatures cropped from Nile images and Faraskour; distracting signs/foreground faces excluded where possible.
 const CREDITS = [
   {level:'دسوق', title:'Mosque of Saint Ibrahim El-Desouki5-Desouk.jpg', author:'Faris knight', license:'CC0 1.0', url:'https://commons.wikimedia.org/wiki/File:Mosque_of_Saint_Ibrahim_El-Desouki5-Desouk.jpg'},
   {level:'فوّة', title:'فوة المساكن - panoramio.jpg', author:'AboAlwe', license:'CC BY 3.0', url:'https://commons.wikimedia.org/wiki/File:فوة_المساكن_-_panoramio.jpg'},
