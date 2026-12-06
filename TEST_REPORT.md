@@ -1,13 +1,30 @@
-# Test report (headless Chrome, 11:48 EET Dec 3 2026)
-- Syntax/load: all scripts load with no console errors; menu, levels, shop (2 tabs), settings, 360 viewer, credits, play screens rendered and inspected as screenshots (see /screenshots).
-- Playability bot (test.html?mode=bot&wp=...): a simple bot with randomized timing tries each level up to 60 times.
-  Stick:  L1 WIN (1 try), L2 WIN (1), L3 WIN (2), L4 WIN (24), L5 boss: not beaten (boss HP 18, stick does 1 dmg; intended to push buying the sword).
-  Sword:  L1 WIN (1), L2 WIN (1), L3 WIN (4), L4 WIN (15), L5 boss WIN (12 tries).
-  The bot is much worse than a person (it cannot dodge), so these are upper bounds on difficulty.
-- Found and fixed: flag could be jumped over; spikes right before gaps made level 3 too tight (moved gap); boss was too aggressive (slower jumps/shots, 18 HP, knockback on hit); '?' glyph was mirrored in RTL.
-- Real-device checks NOT done: touch feel on Android, performance on low-end phones, installing the PWA over HTTPS, audio. Fullscreen/landscape lock use standard APIs but were not run on a phone.
-- Not done yet: ambient city sounds, real photos for Fuwwah/Baltim/Kafr El Sheikh city levels (candidates found on Commons), more governorates.
+# Test report
 
-## Update 11:55 (stage 1)
-- Real photos now on all 5 levels (see in-game credits and data.js CREDITS). Bot still clears levels 1-5 (sword).
-- Ambient audio (birds, water, street traffic, crowd) from CC0/public-domain Wikimedia Commons files, mixed per scene, mute toggle in Settings. These are generic recordings, not Egyptian-specific ones (none found with a free licence). Audio playback is untested (headless run has no sound output).
+## Dec 6 2026 — فصل الغربية + تشغيل من غير نت
+
+Headless Chrome 157, window 1000x520, game served over http://127.0.0.1 (secure context so the service worker runs).
+
+**Level geometry (bot that ignores damage):** every level of both chapters is completable from `S` to `F`, including both boss fights (boss killed, flag reached).
+
+| level | result |
+|---|---|
+| كفر الشيخ: فوّة / دسوق / بلطيم / كفر الشيخ / بحيرة البرلس | win, win, win, win, boss win |
+| الغربية: طنطا / سمنود / كفر الزيات / المحلة الكبرى / نيل الغربية | win, win, win, win, boss win |
+
+**Skill bot (3 hearts, sword, 12 tries per level):** clears فوّة، دسوق، كفر الشيخ. It dies on بلطيم (unchanged level) and on the Gharbia levels, which are denser in enemies. The bot cannot dodge, so these are lower bounds on difficulty, not proof that a level is unbeatable.
+
+**Offline (the important one):** loaded the game online, let the service worker precache (24 files in `hero-gharbia-2026-12-06`), then cut the network with CDP `Network.emulateNetworkConditions offline:true` and reloaded:
+- page loaded from cache, `navigator.onLine === false`
+- all 19 checked files returned 200 from the cache
+- all 10 background photos decoded (naturalWidth > 0)
+- game runs and the hero moves (x 69 -> 298 with the right key held)
+
+**Visual check:** screenshots inspected for menu (install button), map (الغربية unlocked after finishing كفر الشيخ), level list (5 levels, difficulty labels), each new level (real photo + its own enemy), the textile boss with its HP bar, the credits screen (10 photos, two columns) and the offline badge in play.
+
+**Not tested:** a real Android phone (touch feel, install prompt, audio), iOS Safari.
+
+## Dec 3 2026 (first version)
+- Syntax/load: all scripts load with no console errors; menu, levels, shop (2 tabs), settings, 360 viewer, credits, play screens rendered and inspected as screenshots.
+- Playability bot: Stick: L1-L4 win, L5 boss not beaten (18 HP, 1 dmg). Sword: L1-L4 win, L5 boss win (12 tries).
+- Found and fixed: flag could be jumped over; spikes right before gaps made level 3 too tight; boss was too aggressive; '?' glyph was mirrored in RTL.
+- Ambient audio (birds, water, street traffic, crowd) from CC0/public-domain Wikimedia Commons files, mixed per scene, mute toggle in Settings.

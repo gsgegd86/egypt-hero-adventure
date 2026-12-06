@@ -4,7 +4,12 @@ const SCENES = {
   desouk: {sky1:'#4db8ff',sky2:'#d6f3ff',gr:'#7a5a2e',top:'#4caf50'},
   baltim: {sky1:'#39b6ff',sky2:'#bfeaff',gr:'#d9b46a',top:'#f1d98a'},
   city:   {sky1:'#7aa8ff',sky2:'#e3ecff',gr:'#6b6f7a',top:'#8d92a0'},
-  burullus:{sky1:'#150f3a',sky2:'#6a3a7a',gr:'#2f4a45',top:'#4f8a70'}
+  burullus:{sky1:'#150f3a',sky2:'#6a3a7a',gr:'#2f4a45',top:'#4f8a70'},
+  tanta:  {sky1:'#f0b47a',sky2:'#ffe9cc',gr:'#8a6a4a',top:'#c9a45c'},
+  samannoud:{sky1:'#8fc8e8',sky2:'#e8f4ff',gr:'#7a6a4a',top:'#b0a070'},
+  kafrzayat:{sky1:'#ff9a5c',sky2:'#ffe0a8',gr:'#5a4a3a',top:'#8a7a5a'},
+  mahalla:{sky1:'#7aa8ff',sky2:'#e3ecff',gr:'#6b6f7a',top:'#8d92a0'},
+  nile:   {sky1:'#0d1230',sky2:'#3a3a7a',gr:'#2a3a4a',top:'#4a5a6a'}
 };
 function artPoly(c, pts, col) { c.fillStyle = col; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]); c.closePath(); c.fill(); }
 function artMosque(c, x, b, s, col, glow) {
@@ -157,8 +162,9 @@ function drawWeaponHeld(c, w, x, y, face, atkT) {
   c.restore();
 }
 function drawEnemyArt(c, e, t, camx) {
-  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 5;
-  const pal = [['#e8913a','#a85a14'],['#3fb7a8','#1f7a70'],['#e5484d','#9a1f2a'],['#8d98a8','#4c5668'],['#4a8fe8','#2557a8']][k];
+  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 10;
+  const pal = [['#e8913a','#a85a14'],['#3fb7a8','#1f7a70'],['#e5484d','#9a1f2a'],['#8d98a8','#4c5668'],['#4a8fe8','#2557a8'],
+               ['#f7f7f2','#b9b9ab'],['#c9903f','#7a4a1e'],['#5fa8d3','#255e7a'],['#ffd400','#2a2a2a'],['#e8e0cc','#9a8f74']][k];
   if (!e.alive) { if (e.sq < 20) { c.fillStyle = pal[0]; c.fillRect(x-2, y+18, e.w+4, 6); c.fillStyle = pal[1]; c.fillRect(x-2, y+22, e.w+4, 2); } return; }
   const w = Math.sin(t*0.3)*2, d = Math.sign(e.vx) || 1, bob = Math.sin(t*0.2+e.x)*1.2;
   c.save(); c.translate(x+13, y+12+bob);
@@ -182,15 +188,54 @@ function drawEnemyArt(c, e, t, camx) {
     c.fillStyle = '#111'; c.fillRect(-9, -3, 18, 9); c.fillStyle = (t>>3)&1 ? '#ff5050' : '#ffb0b0'; c.fillRect(-7+d*2, 0, 5, 3); c.fillRect(2+d*2, 0, 5, 3);
     c.strokeStyle = pal[1]; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -13); c.lineTo(0, -19); c.stroke(); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(0, -20, 2.5, 0, 7); c.fill();
     c.fillStyle = pal[1]; c.fillRect(-12, 13, 8, 3+w); c.fillRect(4, 13, 8, 3-w);
-  } else { // jelly-fish of the lake
+  } else if (k === 4) { // jelly-fish of the lake
     body(13, 12); c.strokeStyle = pal[0]; c.lineWidth = 3; for (let q = -2; q <= 2; q++) { c.beginPath(); c.moveTo(q*5, 8); c.quadraticCurveTo(q*5+Math.sin(t*0.25+q)*4, 14, q*5, 19); c.stroke(); }
     c.fillStyle = '#9fe7ff'; for (const [px, py] of [[-6, -8], [5, -9], [0, -11]]) { c.beginPath(); c.arc(px, py, 1.6, 0, 7); c.fill(); } eyes(2);
     c.fillStyle = '#12306b'; c.beginPath(); c.arc(0, 6, 2.4, 0, 7); c.fill();
+  } else if (k === 5) { // angry cotton boll (Gharbia)
+    body(13, 12); c.fillStyle = '#fbfbf6';
+    for (let q = 0; q < 7; q++) { const a = q*0.9 + t*0.02; c.beginPath(); c.arc(Math.cos(a)*6, Math.sin(a)*6 - 1, 7, 0, 7); c.fill(); }
+    c.fillStyle = '#ebe9dd'; c.beginPath(); c.arc(0, 3, 8, 0, 7); c.fill();
+    c.fillStyle = '#3f8f4a'; for (let q = -1; q <= 1; q++) { c.beginPath(); c.ellipse(q*8, 12, 4, 2.6, q*0.5, 0, 7); c.fill(); }
+    c.fillStyle = '#2a2a2a'; c.beginPath(); c.arc(-5, -3, 2.8, 0, 7); c.fill(); c.beginPath(); c.arc(5, -3, 2.8, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-6, -4, 1.6, 1.6); c.fillRect(4, -4, 1.6, 1.6);
+    c.strokeStyle = '#8a8a78'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-9, -9); c.lineTo(-2, -7); c.moveTo(9, -9); c.lineTo(2, -7); c.stroke();
+  } else if (k === 6) { // weaving shuttle (El Mahalla)
+    body(15, 9);
+    c.fillStyle = '#7a4a1e'; c.beginPath(); if (c.roundRect) c.roundRect(-17, -7, 34, 14, 7); else c.rect(-17, -7, 34, 14); c.fill();
+    c.fillStyle = '#c9903f'; c.beginPath(); if (c.roundRect) c.roundRect(-14, -5, 28, 10, 5); else c.rect(-14, -5, 28, 10); c.fill();
+    c.fillStyle = '#e8e2d0'; for (let q = -1; q <= 1; q++) c.fillRect(q*8-2, -7, 4, 14);
+    c.fillStyle = '#5a5f6a'; c.fillRect(15, -3, 6, 6); c.fillRect(-21, -3, 6, 6);
+    c.fillStyle = '#ff4d6d'; c.beginPath(); c.arc(0, -8, 3, 0, 7); c.fill();
+    eyes(1);
+  } else if (k === 7) { // Nile fish
+    body(14, 9);
+    c.fillStyle = pal[1]; c.beginPath(); c.moveTo(-13, 0); c.lineTo(-25, -8+Math.sin(t*0.3)*2); c.lineTo(-25, 8-Math.sin(t*0.3)*2); c.fill();
+    c.strokeStyle = pal[1]; c.lineWidth = 1.4; for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(-6+q*7, -7); c.lineTo(-6+q*7, 7); c.stroke(); }
+    c.strokeStyle = '#e8eef5'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(12, 4); c.quadraticCurveTo(20, 7, 25, 3+Math.sin(t*0.2)*2); c.stroke();
+    eyes(2);
+  } else if (k === 8) { // wasp
+    body(11, 11);
+    c.fillStyle = '#2a2a2a'; for (let q = -1; q <= 1; q++) { c.beginPath(); c.ellipse(q*3, 4, 3, 5, 0, 0, 7); c.fill(); }
+    const fl = Math.sin(t*0.9)*0.5;
+    c.fillStyle = 'rgba(235,245,255,.78)'; c.beginPath(); c.ellipse(-7, -10, 8, 4, -0.5+fl, 0, 7); c.fill(); c.beginPath(); c.ellipse(7, -10, 8, 4, 0.5-fl, 0, 7); c.fill();
+    c.strokeStyle = '#c9a227'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 10); c.lineTo(0, 15); c.stroke();
+    c.fillStyle = '#c9a227'; c.beginPath(); c.moveTo(0, 15); c.lineTo(5, 20); c.lineTo(-5, 20); c.fill();
+    eyes(2);
+  } else { // bandaged mummy
+    body(12, 14);
+    c.strokeStyle = '#cfc7ae'; c.lineWidth = 2.4;
+    for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(-11, q*4); c.lineTo(11, q*4 + 3); c.stroke(); }
+    c.fillStyle = '#e8e0cc'; c.beginPath(); c.ellipse(0, -9, 10, 8, 0, 0, 7); c.fill();
+    c.fillStyle = '#1a1a1a'; c.beginPath(); c.ellipse(-4, -9, 2.8, 3.2, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(4, -9, 2.8, 3.2, 0, 0, 7); c.fill();
+    c.fillStyle = (t>>4)&1 ? '#9dff9d' : '#3a8f3a'; c.beginPath(); c.arc(-4, -9, 1.4, 0, 7); c.fill(); c.beginPath(); c.arc(4, -9, 1.4, 0, 7); c.fill();
+    c.strokeStyle = '#bdb29a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, 9); c.lineTo(-14, 15+Math.sin(t*0.3)*2); c.stroke();
   }
   c.restore();
 }
-function drawBossArt(c, b, t, camx) {
+function drawBossArt(c, b, t, camx, kind) {
   const x = b.x - camx, y = b.y, w = b.w, h = b.h, flash = b.hurt > 0 && (t>>1)&1;
+  if (kind === 1) { drawTextileBoss(c, b, t, x, y, w, h, flash); return; }
   c.save(); c.translate(x + w/2, y + h/2);
   const body = flash ? '#fff' : (b.enraged ? '#c0392b' : '#2e7d6b');
   c.scale(b.face || 1, 1);
@@ -209,6 +254,33 @@ function drawBossArt(c, b, t, camx) {
   c.fillStyle = '#b00'; c.fillRect(w*0.2, -h*0.15-2, 4, 12); c.fillRect(w*0.33, -h*0.15-2, 4, 12);
   c.fillStyle = '#300'; c.fillRect(w*0.15, h*0.05, w*0.3, 10);
   c.fillStyle = '#fff'; for (let i = 0; i < 4; i++) artPoly(c, [w*0.15+i*14, h*0.05, w*0.15+i*14+6, h*0.05+8, w*0.15+i*14+12, h*0.05], '#fff');
+  c.restore();
+}
+function drawTextileBoss(c, b, t, x, y, w, h, flash) { // وحش النسيج: كتلة خيوط بذراعين مكوك
+  const body = flash ? '#fff' : (b.enraged ? '#b3241f' : '#6a3fa0');
+  c.save(); c.translate(x + w/2, y + h/2); c.scale(b.face || 1, 1);
+  // body
+  c.fillStyle = body; c.beginPath(); c.ellipse(0, 0, w/2, h/2, 0, 0, 7); c.fill();
+  // woven threads
+  c.strokeStyle = flash ? '#fff' : 'rgba(255,255,255,.45)'; c.lineWidth = 2;
+  for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(-w*0.44, i*9); c.quadraticCurveTo(0, i*9 + Math.sin(t*0.1+i)*6, w*0.44, i*9); c.stroke(); }
+  for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i*15, -h*0.44); c.quadraticCurveTo(i*15 + Math.sin(t*0.08+i)*5, 0, i*15, h*0.44); c.stroke(); }
+  // cotton tufts
+  c.fillStyle = '#f7f7f2'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i*12, -h*0.5 - 3, 7, 0, 7); c.fill(); }
+  // eyes
+  c.fillStyle = '#ffec3d'; c.beginPath(); c.ellipse(-w*0.14, -h*0.13, 9, 8, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(w*0.14, -h*0.13, 8, 7, 0, 0, 7); c.fill();
+  c.fillStyle = '#b00'; c.fillRect(-w*0.15, -h*0.15, 4, 12); c.fillRect(w*0.13, -h*0.15, 4, 12);
+  // needle mouth
+  c.fillStyle = '#2a1030'; c.fillRect(-w*0.1, h*0.08, w*0.22, 10);
+  c.fillStyle = '#dfe8ff'; for (let i = 0; i < 4; i++) artPoly(c, [-w*0.1+i*13, h*0.08, -w*0.1+i*13+6, h*0.08+8, -w*0.1+i*13+12, h*0.08], '#dfe8ff');
+  // spool arms (drawn in front so they read as arms)
+  for (const s of [-1, 1]) {
+    c.save(); c.translate(s*w*0.62, 6); c.rotate(s*(0.5 + Math.sin(t*0.05)*0.3));
+    c.fillStyle = flash ? '#fff' : '#8a5a2a'; c.fillRect(-4, -6, 8, 40);
+    c.fillStyle = flash ? '#fff' : '#e8e2d0'; c.fillRect(-10, -4, 20, 10); c.fillRect(-10, 24, 20, 10);
+    c.fillStyle = flash ? '#fff' : '#5a3a1e'; c.fillRect(-3, 8, 6, 16);
+    c.restore();
+  }
   c.restore();
 }
 

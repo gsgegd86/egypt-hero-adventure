@@ -17,6 +17,8 @@ function createGame(canvas, opts) {
   let soundOn0 = save.sound !== false;
   let screen = 'menu', ci = 0, li = 0, grid, W, player, enemies, boss, shots, bossShots, particles = [];
   let state = 'play', stateT = 0, t = 0, cam = 0, hint = 0, runCoins = 0, btns = [], toast = '', toastT = 0, capture = null;
+  // offline / install state, set from index.html
+  const net = {online: !(typeof navigator !== 'undefined' && navigator.onLine === false), install:false};
   const chap = () => CHAPTERS[ci], lvl = () => CHAPTERS[ci].levels[li];
   const curCh = () => CHARACTERS.find(c => c.id === save.ch) || CHARACTERS[0];
   const curWp = () => WEAPONS.find(w => w.id === save.wp) || WEAPONS[0];
@@ -50,8 +52,8 @@ function createGame(canvas, opts) {
     for (let y = 0; y < grid.length; y++) for (let x = 0; x < W; x++) {
       const ch = grid[y][x];
       if (ch === 'S') { player = {x:x*TS+5,y:y*TS+2,w:22,h:30,vx:0,vy:0,on:false,face:1,coy:0,buf:0,inv:0,hp:3,cd:0,atk:0}; grid[y][x] = ' '; }
-      else if (ch === 'e') { enemies.push({x:x*TS+3,y:y*TS+8,w:26,h:24,vx:-0.9,vy:0,alive:true,sq:0,kind:li}); grid[y][x] = ' '; }
-      else if (ch === 'M') { boss = {x:x*TS-40,y:y*TS-60,w:84,h:72,vx:-1,vy:0,hp:18,max:18,hurt:0,face:-1,jt:200,st:110,on:false,enraged:false,dead:false,dt:0}; grid[y][x] = ' '; }
+      else if (ch === 'e') { enemies.push({x:x*TS+3,y:y*TS+8,w:26,h:24,vx:-0.9,vy:0,alive:true,sq:0,kind:(chap().enemyBase||0)+li}); grid[y][x] = ' '; }
+      else if (ch === 'M') { const bh = L.bossHp || 18; boss = {x:x*TS-40,y:y*TS-60,w:84,h:72,vx:-1,vy:0,hp:bh,max:bh,hurt:0,face:-1,jt:200,st:110,on:false,enraged:false,dead:false,dt:0}; grid[y][x] = ' '; }
     }
     cam = 0; hint = 300; state = 'play'; stateT = 0; go('play');
   }
@@ -102,11 +104,11 @@ function createGame(canvas, opts) {
     const b = boss, p = player;
     if (b.dead) { b.dt++; return; }
     if (b.hurt > 0) b.hurt--;
-    const sp = b.enraged ? 1.9 : 1.2; b.face = p.x < b.x ? -1 : 1;
+    const sp = (b.enraged ? 1.9 : 1.2) * (lvl().bossSpd || 1); b.face = p.x < b.x ? -1 : 1;
     b.vx = b.face * sp; if (b.x < 5*TS && b.vx < 0) b.vx = 0; if (b.x+b.w > (W-2)*TS && b.vx > 0) b.vx = 0;
     moveX(b, b.vx); b.vy = Math.min(b.vy+0.5, 12); b.on = false; moveY(b, b.vy, false);
     b.jt--; if (b.jt <= 0 && b.on) { b.vy = -13; b.jt = b.enraged ? 130 : 200; }
-    b.st--; if (b.st <= 0) { b.st = b.enraged ? 75 : 120; bossShots.push({x:b.x+(b.face>0?b.w:-12),y:b.y+b.h-26,w:14,h:14,vx:b.face*(b.enraged?4.2:3.2),l:200}); }
+    b.st--; if (b.st <= 0) { b.st = b.enraged ? 75 : 120; bossShots.push({x:b.x+(b.face>0?b.w:-12),y:b.y+b.h-26,w:14,h:14,vx:b.face*(b.enraged?4.2:3.2)*(lvl().bossSpd||1),l:200}); }
     if (!b.dead && player.inv >= 0 && state === 'play' && overlap(p, b)) {
       if (p.vy > 1 && p.y + p.h - p.vy <= b.y + 22) { hitBoss(2); p.vy = -10; } else hurt(Math.sign(b.x - p.x) || 1);
     }
@@ -203,7 +205,7 @@ function createGame(canvas, opts) {
     const a = Math.max(0, Math.floor(cam/TS)), b = Math.min(W-1, Math.ceil((cam+VW)/TS));
     for (let y = 0; y < grid.length; y++) for (let x = a; x <= b; x++) { const c = grid[y][x]; if (c !== ' ') drawTile(c, x, y, x*TS - Math.round(cam), sc); }
     for (const e of enemies) drawEnemyArt(ctx, e, t, cam);
-    if (boss) drawBossArt(ctx, boss, t, cam);
+    if (boss) drawBossArt(ctx, boss, t, cam, chap().bossKind || 0);
     for (const s of bossShots) { ctx.fillStyle = '#4fd1ff'; ctx.beginPath(); ctx.arc(s.x-cam+7, s.y+7, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(s.x-cam+4, s.y+3, 3, 3); }
     for (const s of shots) { ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(s.x-cam, s.y, 6, 0, 7); ctx.fill(); }
     const p = player;
@@ -213,10 +215,10 @@ function createGame(canvas, opts) {
     }
     for (const q of particles) { ctx.fillStyle = q.c; ctx.fillRect(q.x-cam, q.y, 4, 4); }
     coinIcon(22,28); text(String(save.coins), 38, 35, 22, '#ffd400', 'left');
-    { const left = Math.max(0, (W*TS - 3*TS - player.x)/TS*0.05); text('الباقي '+left.toFixed(1)+' كم', VW/2, 52, 16, '#ffe9a0'); }
+    { const left = Math.max(0, (W*TS - 3*TS - player.x)/TS*(chap().kmScale || 0.05)); text('الباقي '+left.toFixed(1)+' كم', VW/2, 52, 16, '#ffe9a0'); }
     text('❤ '.repeat(Math.max(0,p.hp)), VW-70, 34, 22, '#ff6b81', 'right');
     text(chap().name+' - '+lvl().name.split(':')[0], VW/2, 30, 18, '#fff');
-    if (boss && !boss.dead) { ctx.fillStyle = '#000a'; ctx.fillRect(VW/2-180,48,360,16); ctx.fillStyle = boss.enraged ? '#ff4040' : '#ff9a3c'; ctx.fillRect(VW/2-178,50,356*Math.max(0,boss.hp)/boss.max,12); text('وحش البحيرة', VW/2, 90, 16, '#fff'); }
+    if (boss && !boss.dead) { ctx.fillStyle = '#000a'; ctx.fillRect(VW/2-180,66,360,16); ctx.fillStyle = boss.enraged ? '#ff4040' : '#ff9a3c'; ctx.fillRect(VW/2-178,68,356*Math.max(0,boss.hp)/boss.max,12); text(lvl().bossName || chap().bossName || 'الوحش', VW/2, 106, 16, '#fff'); }
     if (state === 'win') { text(boss ? 'هزمت الوحش! 🏆' : 'أحسنت! أنهيت المرحلة 🎉', VW/2, 190, 34, '#7dff7d'); const nx = chap().levels[li+1]; text(nx ? 'الوجهة التالية: '+nx.name.split(':')[0] : 'أنهيت المحافظة!', VW/2, 232, 24, '#ffe9a0'); }
     if (boss && boss.dead && state === 'play') text('اذهب إلى العلم!', VW/2, 140, 24, '#7dff7d');
     if (state === 'dead') { ctx.fillStyle = 'rgba(0,0,0,'+Math.min(.5,stateT/70)+')'; ctx.fillRect(0,0,VW,VH); text('حاول مرة أخرى', VW/2, 220, 36, '#ff8080'); }
@@ -229,8 +231,9 @@ function createGame(canvas, opts) {
     button(280, 160, 240, 56, 'ابدأ اللعب', () => go('map'), '#e8913a', 28);
     button(280, 228, 240, 56, 'الشخصيات والأسلحة', () => go('shop'), '#2fa8a8', 24);
     button(280, 296, 240, 56, 'الإعدادات', () => go('settings'), '#6a74c9', 26); button(20, 396, 140, 36, 'المصادر والحقوق', () => go('credits'), '#0008', 15);
+    if (net.install) button(280, 360, 240, 42, 'ثبّت اللعبة على الهاتف', () => triggerInstall(), '#2e5c8a', 17);
     drawHero(ctx, lookOf(), 140, 395, 1.5, {yaw:35, t, blink:blinkAt(t), look:{x:Math.sin(t*0.03),y:0}}); drawHero(ctx, heroLook(CHARACTERS[1], save.looks.laila), 660, 395, 1.5, {yaw:145, t:t+40, blink:blinkAt(t+60), look:{x:-Math.sin(t*0.03),y:0}}); 
-    text('الفصل الأول: كفر الشيخ', 400, 420, 18, '#fff');
+    if (!net.install) text('الفصول المتاحة: '+CHAPTERS.map(c => c.name).join(' + '), 400, 404, 17, '#fff');
   }
   function drawLevels() {
     
@@ -240,7 +243,7 @@ function createGame(canvas, opts) {
       const L = chap().levels[i], ok = i < unl(chap().id), x = sx + i*(bw+gap);
       button(x, 130, bw, 180, '', () => { if (ok) loadLevel(ci, i); else say('أنهِ المرحلة السابقة أولًا'); }, ok ? (L.boss ? '#b03a3a' : '#2e7d9b') : '#555');
       text(ok ? String(i+1) : '🔒', x+bw/2, 190, 48, ok ? '#fff' : '#aaa');
-      const nm = L.name.split(':')[0]; text(nm, x+bw/2, 240, nm.length > 8 ? 17 : 22, '#fff'); text(L.boss ? 'الزعيم 👹' : (['سهلة','سهلة','متوسطة','صعبة'][i] || ''), x+bw/2, 280, 18, '#ffe9a0');
+      const nm = L.name.split(':')[0]; text(nm, x+bw/2, 240, nm.length > 8 ? 17 : 22, '#fff'); text(L.boss ? 'الزعيم 👹' : ((chap().diff || ['سهلة','سهلة','متوسطة','صعبة'])[i] || ''), x+bw/2, 280, 18, '#ffe9a0');
     }
     button(30, 350, 150, 52, '◀ رجوع للخريطة', () => go('map'), '#555', 18);
   }
@@ -301,12 +304,21 @@ function createGame(canvas, opts) {
     }
     button(30, 396, 140, 44, '◀ رجوع', () => { tryOpt = null; go('menu'); }, '#555', 20);
   }
+  const cut = (s, n) => s.length > n ? s.slice(0, n-1)+'…' : s;
   function drawCredits() {
-    ctx.fillStyle = '#1b1f3b'; ctx.fillRect(0,0,800,VH); text('المصادر والحقوق', 400, 50, 32, '#fff');
-    text('صور الخلفيات من ويكيميديا كومنز (تراخيص حرة)', 400, 84, 16, '#cdd');
-    CREDITS.forEach((c, i) => { const y = 118 + i*46; text(c.level+': '+c.title, 400, y, 15, '#ffe9a0'); text('تصوير: '+c.author+' - '+c.license, 400, y+20, 14, '#fff'); });
-    text('الأصوات (ويكيميديا كومنز): '+SOUND_CREDITS.slice(0,2).map(s => s.author+' ('+s.license+')').join(' ، ')+' ، '+SOUND_CREDITS.slice(2).map(s => s.author+' ('+s.license+')').join(' ، '), 400, 390, 12, '#9ab'); text('الملفات: '+SOUND_CREDITS.map(s => s.title).join(' | ').slice(0,95)+'...', 400, 405, 9, '#789'); text('باقي الرسوم والشخصيات رُسمت بالكود (أصلية)', 400, 428, 13, '#cdd');
-    button(30, 396, 120, 40, '◀ رجوع', () => go('menu'), '#555', 18);
+    ctx.fillStyle = '#1b1f3b'; ctx.fillRect(0,0,800,VH); text('المصادر والحقوق', 400, 44, 30, '#fff');
+    text('صور الخلفيات من ويكيميديا كومنز (تراخيص حرة)', 400, 74, 15, '#cdd');
+    const cols = [{t:'كفر الشيخ', x:600, list:CREDITS.slice(0, 5)}, {t:'الغربية', x:200, list:CREDITS.slice(5)}];
+    cols.forEach(col => {
+      text(col.t, col.x, 104, 18, '#ffd400');
+      col.list.forEach((c, i) => { const y = 132 + i*40;
+        text(c.level+': '+cut(c.title, 30), col.x, y, 13, '#ffe9a0');
+        text('تصوير: '+cut(c.author, 22)+' - '+c.license, col.x, y+15, 11, '#fff'); });
+    });
+    text('الأصوات (ويكيميديا كومنز): '+SOUND_CREDITS.map(s => s.author+' ('+s.license+')').join(' ، '), 400, 340, 11, '#9ab');
+    text('الملفات: '+SOUND_CREDITS.map(s => s.title).join(' | ').slice(0,90)+'...', 400, 356, 9, '#789');
+    text('باقي الرسوم والشخصيات رُسمت بالكود (أصلية)', 400, 380, 13, '#cdd');
+    button(30, 400, 120, 38, '◀ رجوع', () => go('menu'), '#555', 18);
   }
   const NAMES = {left:'يسار', right:'يمين', jump:'قفز', attack:'هجوم'};
   const keyName = c => ({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space'}[c] || c.replace('Key','').replace('Digit',''));
@@ -339,7 +351,7 @@ function createGame(canvas, opts) {
       text(done ? '✔' : String(i+1), p.x, p.y+6, 16, '#fff'); text(n, p.x, p.y+36, 11, open ? '#fff' : '#9ab');
     });
     button(30, 396, 120, 40, '◀ رجوع', () => go('menu'), '#555', 18);
-    text('متاح الآن: كفر الشيخ (5 مراحل). باقي المحافظات تُضاف تباعًا.', 480, 424, 14, '#cde');
+    text('كفر الشيخ + الغربية متاحين — المحافظة الجديدة تفتح بعد إنهاء اللي قبلها', 400, 404, 13, '#cde');
   }
   let viewItem = null, view = {ang:0, drag:false};
   function drawView() {
@@ -356,8 +368,11 @@ function createGame(canvas, opts) {
   }
   function drawEnd() {
     
-    text('مبروك! أنهيت فصل كفر الشيخ 🏆', 800/2, 170, 38, '#ffd400'); text('المحافظة التالية قريبًا (ستفتح على الخريطة)', 800/2, 215, 24, '#fff');
-    button(300, 260, 200, 56, 'الخريطة', () => go('map'), '#e8913a', 26);
+    const nx = CHAPTERS[ci+1];
+    text('مبروك! أنهيت فصل '+chap().name+' 🏆', 800/2, 150, 36, '#ffd400');
+    text(nx ? ('الفصل الجاي: '+nx.name+' — نزّله من الخريطة') : 'المحافظة التالية قريبًا (ستفتح على الخريطة)', 800/2, 196, 24, '#fff');
+    text('جنيهاتك: '+save.coins+' — المحافظة الجديدة تفتح لما تُنهي اللي قبلها', 800/2, 234, 16, '#cde');
+    button(300, 266, 200, 56, 'الخريطة', () => go('map'), '#e8913a', 26);
   }
   function draw() {
     btns = []; ctx.imageSmoothingEnabled = true;
@@ -369,6 +384,24 @@ function createGame(canvas, opts) {
       ctx.save(); ctx.translate(OX, 0); ({menu:drawMenu, levels:drawLevels, shop:drawShop, settings:drawSettings, end:drawEnd, view:drawView, credits:drawCredits, map:drawMap})[screen](); ctx.restore();
     }
     if (toastT > 0) text(toast, VW/2, 420, 22, '#fff');
+    drawNet();
+  }
+  function drawNet() {
+    if (net.online) return;
+    const label = 'أوفلاين — اللعبة شغالة من الذاكرة';
+    ctx.font = 'bold 14px sans-serif';
+    const w = ctx.measureText(label).width + 30;
+    const y = VH - 30;
+    ctx.fillStyle = 'rgba(16,18,34,.85)';
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(VW/2 - w/2, y, w, 22, 11); else ctx.rect(VW/2 - w/2, y, w, 22); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,210,80,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+    text(label, VW/2, y + 16, 14, '#ffd85e');
+  }
+  function triggerInstall() {
+    const p = window.__bip;
+    if (!p) { say('من قائمة المتصفح: تثبيت التطبيق'); return; }
+    try { p.prompt(); } catch(e) {}
+    if (p.userChoice) p.userChoice.then(r => { if (r && r.outcome === 'accepted') say('اتثبتت! دوّر عليها في شاشة الهاتف'); window.__bip = null; net.install = false; }).catch(() => {});
   }
   // ---------- input ----------
   function actFor(code) { for (const a in save.keymap) if (save.keymap[a].includes(code)) return a; return null; }
@@ -402,6 +435,10 @@ function createGame(canvas, opts) {
     start(){ bindInput(); applyCtl(); requestAnimationFrame(frame); },
     keys, update, draw, loadLevel, go, setView(it, a){ viewItem = it; view = {ang:a||0, drag:true}; }, save, persist, attack,
     get s(){ return {screen,state,player,enemies,boss,bossShots,grid,W,ci,li,cam,t,btns,coins:save.coins}; },
-    tap(x,y){ for (let i = btns.length-1; i >= 0; i--) { const b = btns[i]; if (x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h) { b.fn(); return true; } } return false; }
+    tap(x,y){ for (let i = btns.length-1; i >= 0; i--) { const b = btns[i]; if (x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h) { b.fn(); return true; } } return false; },
+    setOnline(v){ net.online = !!v; },
+    setInstall(v){ net.install = !!v; },
+    triggerInstall,
+    notify(msg){ say(msg); }
   };
 }

@@ -18,9 +18,15 @@ const CREDITS = [
   {level:'فوّة', title:'فوة المساكن - panoramio.jpg', author:'AboAlwe', license:'CC BY 3.0', url:'https://commons.wikimedia.org/wiki/File:فوة_المساكن_-_panoramio.jpg'},
   {level:'بلطيم', title:'بلطيم1.jpg', author:'Kafr El-Sheikh Governorate', license:'Public domain', url:'https://commons.wikimedia.org/wiki/File:بلطيم1.jpg'},
   {level:'كفر الشيخ', title:'Main building of Kafr El-Sheikh Governorate.JPG', author:'Faris El-Gwely', license:'CC BY-SA 3.0', url:'https://commons.wikimedia.org/wiki/File:Main_building_of_Kafr_El-Sheikh_Governorate.JPG'},
-  {level:'بحيرة البرلس', title:'Burullus Lake sunset.jpg', author:'Mohamed Mostafa Abdelraheem', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Burullus_Lake_sunset.jpg'}
+  {level:'بحيرة البرلس', title:'Burullus Lake sunset.jpg', author:'Mohamed Mostafa Abdelraheem', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Burullus_Lake_sunset.jpg'},
+  {level:'طنطا', title:'Street scene in Tanta with the Ahmad al-Badawi Mosque in the background.jpg', author:'Faris knight', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Street_scene_in_Tanta_with_the_Ahmad_al-Badawi_Mosque_in_the_background.jpg'},
+  {level:'سمنود', title:'نافورة في سمنود.jpg', author:'ديفيد عادل وهبة خليل 2', license:'CC0 1.0', url:'https://commons.wikimedia.org/wiki/File:نافورة_في_سمنود.jpg'},
+  {level:'كفر الزيات', title:'غروب الشمس من محطة قطار كفر الزيات محافظة الغربية.jpg', author:'Mohammed Mahdy', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:غروب_الشمس_من_محطة_قطار_كفر_الزيات_محافظة_الغربية.jpg'},
+  {level:'المحلة الكبرى', title:'El-Mahalla El-Kubra-art.JPG', author:'Faris El-Gwely', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:El-Mahalla_El-Kubra-art.JPG'},
+  {level:'نيل الغربية', title:'مشهد ليلي لنيل مصر كفرالزيات محافظة الغربية2.jpg', author:'Mohammed Mahdy', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:مشهد_ليلي_لنيل_مصر_كفرالزيات_محافظة_الغربية2.jpg'}
 ];
-const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.jpg', desouk:'bg_desouk.jpg', burullus:'bg_burullus.jpg' };
+const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.jpg', desouk:'bg_desouk.jpg', burullus:'bg_burullus.jpg',
+  tanta:'bg_tanta.jpg', samannoud:'bg_samannoud.jpg', kafrzayat:'bg_kafrzayat.jpg', mahalla:'bg_mahalla.jpg', nile:'bg_nile.jpg' };
 
 const SOUND_CREDITS = [
   {name:'زقزقة عصافير', title:'Birds chirping in a garden.ogg', author:'Akum20', license:'CC0'},
@@ -29,6 +35,7 @@ const SOUND_CREDITS = [
   {name:'زحمة ناس', title:'Shopping mall less crowded.ogg', author:'natalie', license:'Public domain'}
 ];
 // which ambience plays in which scene (volume 0..1)
-const SCENE_SOUNDS = { fuwwah:{birds:.35,traffic:.25,crowd:.15}, desouk:{birds:.3,traffic:.3,crowd:.25}, baltim:{birds:.2,water:.45}, city:{traffic:.4,crowd:.25,birds:.15}, burullus:{water:.5,birds:.15} };
+const SCENE_SOUNDS = { fuwwah:{birds:.35,traffic:.25,crowd:.15}, desouk:{birds:.3,traffic:.3,crowd:.25}, baltim:{birds:.2,water:.45}, city:{traffic:.4,crowd:.25,birds:.15}, burullus:{water:.5,birds:.15},
+  tanta:{traffic:.4,crowd:.3,birds:.12}, samannoud:{traffic:.35,crowd:.28,birds:.15}, kafrzayat:{birds:.25,traffic:.3,water:.18}, mahalla:{traffic:.4,crowd:.3,birds:.1}, nile:{water:.5,birds:.12} };
 // Journey order of all 27 governorates. A governorate becomes playable when a chapter with the same Arabic name exists in CHAPTERS (levels.js).
 const ALL_GOVERNORATES = ['كفر الشيخ','الغربية','الدقهلية','دمياط','الشرقية','المنوفية','القليوبية','البحيرة','الإسكندرية','مطروح','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','القاهرة','الجيزة','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
