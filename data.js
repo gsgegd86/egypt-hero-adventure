@@ -26,7 +26,8 @@ const CREDITS = [
   {level:'نيل الغربية', title:'مشهد ليلي لنيل مصر كفرالزيات محافظة الغربية2.jpg', author:'Mohammed Mahdy', license:'CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:مشهد_ليلي_لنيل_مصر_كفرالزيات_محافظة_الغربية2.jpg'}
 ];
 const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.jpg', desouk:'bg_desouk.jpg', burullus:'bg_burullus.jpg',
-  tanta:'bg_tanta.jpg', samannoud:'bg_samannoud.jpg', kafrzayat:'bg_kafrzayat.jpg', mahalla:'bg_mahalla.jpg', nile:'bg_nile.jpg' };
+  tanta:'bg_tanta.jpg', samannoud:'bg_samannoud.jpg', kafrzayat:'bg_kafrzayat.jpg', mahalla:'bg_mahalla.jpg', nile:'bg_nile.jpg',
+  mansoura:'bg_mansoura.jpg', talkha:'bg_talkha.jpg', mitghamr:'bg_mitghamr.jpg', belqas:'bg_belqas.jpg', nilemansoura:'bg_nilemansoura.jpg' };
 
 const SOUND_CREDITS = [
   {name:'زقزقة عصافير', title:'Birds chirping in a garden.ogg', author:'Akum20', license:'CC0'},
@@ -36,6 +37,7 @@ const SOUND_CREDITS = [
 ];
 // which ambience plays in which scene (volume 0..1)
 const SCENE_SOUNDS = { fuwwah:{birds:.35,traffic:.25,crowd:.15}, desouk:{birds:.3,traffic:.3,crowd:.25}, baltim:{birds:.2,water:.45}, city:{traffic:.4,crowd:.25,birds:.15}, burullus:{water:.5,birds:.15},
-  tanta:{traffic:.4,crowd:.3,birds:.12}, samannoud:{traffic:.35,crowd:.28,birds:.15}, kafrzayat:{birds:.25,traffic:.3,water:.18}, mahalla:{traffic:.4,crowd:.3,birds:.1}, nile:{water:.5,birds:.12} };
+  tanta:{traffic:.4,crowd:.3,birds:.12}, samannoud:{traffic:.35,crowd:.28,birds:.15}, kafrzayat:{birds:.25,traffic:.3,water:.18}, mahalla:{traffic:.4,crowd:.3,birds:.1}, nile:{water:.5,birds:.12},
+  mansoura:{traffic:.4,crowd:.3,birds:.15}, talkha:{traffic:.35,crowd:.3,birds:.15}, mitghamr:{traffic:.3,crowd:.25,birds:.2}, belqas:{birds:.35,water:.2,traffic:.12}, nilemansoura:{water:.5,birds:.12} };
 // Journey order of all 27 governorates. A governorate becomes playable when a chapter with the same Arabic name exists in CHAPTERS (levels.js).
 const ALL_GOVERNORATES = ['كفر الشيخ','الغربية','الدقهلية','دمياط','الشرقية','المنوفية','القليوبية','البحيرة','الإسكندرية','مطروح','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','القاهرة','الجيزة','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد'];
