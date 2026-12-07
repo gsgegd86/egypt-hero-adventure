@@ -58,7 +58,7 @@ function createGame(canvas, opts) {
     cam = 0; hint = 300; state = 'play'; stateT = 0; go('play');
   }
   const tile = (tx, ty) => tx < 0 || tx >= W ? '#' : (ty < 0 || ty >= grid.length ? ' ' : grid[ty][tx]);
-  const solid = c => c === '#' || c === 'B' || c === '?' || c === 'U';
+  const solid = c => c === '#' || c === 'B' || c === '?' || c === 'U' || c === 'C' || c === 'R';
   function hitsSolid(o) {
     const x0 = Math.floor(o.x/TS), x1 = Math.floor((o.x+o.w-0.01)/TS), y0 = Math.floor(o.y/TS), y1 = Math.floor((o.y+o.h-0.01)/TS);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (solid(tile(x,y))) return {x,y};
@@ -198,6 +198,8 @@ function createGame(canvas, opts) {
   function drawTile(c, tx, ty, sx, sc) {
     const x = sx, y = ty*TS;
     if (c === '#') { const gg = ctx.createLinearGradient(0,y,0,y+TS); gg.addColorStop(0,sc.gr); gg.addColorStop(1,'rgba(0,0,0,.35)'); rr(x,y,TS,TS,sc.gr); ctx.fillStyle = gg; ctx.fillRect(x,y,TS,TS); rr(x+2,y+TS-3,TS-4,2,'rgba(0,0,0,.2)'); if (!solid(tile(tx,ty-1))) { rr(x,y,TS,8,sc.top); rr(x,y+8,TS,2,'rgba(0,0,0,.25)'); for (let k = 0; k < 4; k++) rr(x+k*8+((tx*7)%5),y-3,2,4,sc.top); } rr(x+6,y+14,4,4,'rgba(0,0,0,.18)'); rr(x+20,y+22,4,4,'rgba(0,0,0,.18)'); }
+    else if (c === 'C') { ctx.fillStyle = 'rgba(255,255,255,.92)'; for (const p of [[8,18,12],[24,18,12],[16,10,13]]) { ctx.beginPath(); ctx.arc(x+p[0], y+p[1], p[2], 0, 7); ctx.fill(); } ctx.fillStyle = 'rgba(180,215,245,.85)'; ctx.fillRect(x, y+18, TS, 10); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x+2, y+18, TS-4, 3); }
+    else if (c === 'R') { rr(x,y,TS,TS,'#4a423a'); rr(x,y,TS,7,'#6a6055'); rr(x+4,y+9,9,7,'rgba(255,255,255,.10)'); rr(x+18,y+16,10,8,'rgba(0,0,0,.22)'); rr(x+3,y+22,7,6,'rgba(0,0,0,.18)'); rr(x+22,y+4,6,5,'rgba(255,255,255,.08)'); }
     else if (c === 'B') { rr(x,y,TS,TS,'#c0643a'); rr(x,y+15,TS,2,'#7a3a1e'); rr(x+15,y,2,15,'#7a3a1e'); rr(x+7,y+17,2,15,'#7a3a1e'); rr(x,y,TS,2,'#e08a5c'); }
     else if (c === '?' || c === 'U') { rr(x,y,TS,TS,c==='?'?'#ffc21a':'#8a7a5a'); rr(x+2,y+2,TS-4,TS-4,c==='?'?'#ffd95e':'#9a8a6a'); if (c==='?') { ctx.direction='ltr'; ctx.font='bold 22px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#8a5a00'; ctx.fillText('?', x+16, y+24); }; }
     else if (c === 'c') { const w = Math.max(.15, Math.abs(Math.sin(t*0.08+tx*0.7))); pound(x+16, y+16+Math.sin(t*0.1+tx)*2, 11, w); }
