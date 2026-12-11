@@ -1,0 +1,31 @@
+name: rename-upload
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strip upload index prefixes
+        run: |
+          set -e
+          for f in [0-9]*-*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.yml|*.yaml) continue;; esac
+            t="${f#*-}"
+            git mv -f "$f" "$t"
+          done
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.com"
+          git add -A
+          git commit -m "Fix uploaded file names (strip upload index prefix)" || true
+          git push
+      - name: Remove this workflow
+        run: |
+          set -e
+          git rm -q .github/workflows/rename-upload.yml
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.com"
+          git commit -m "Remove one-off rename workflow"
+          git push
