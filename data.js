@@ -9,7 +9,12 @@ const WEAPONS = [
   {id:'stick', name:'العصا',        price:0,   kind:'melee',  range:36, dmg:1, cd:18, col:'#c58b4a'},
   {id:'sword', name:'السيف',        price:100, kind:'melee',  range:52, dmg:2, cd:22, col:'#dfe8ff'},
   {id:'star',  name:'نجمة النينجا', price:200, kind:'ranged', speed:7,  dmg:1, cd:20, col:'#cfd8e3'},
-  {id:'fire',  name:'كرة النار',    price:350, kind:'ranged', speed:6,  dmg:2, cd:26, col:'#ff7a1a'}
+  {id:'fire',  name:'كرة النار',    price:350, kind:'ranged', speed:6,  dmg:2, cd:26, col:'#ff7a1a', fire:true},
+  // أسلحة النار الجديدة (كلها بتضرب نار، ولكل واحد شكل وطريقة مختلفة)
+  {id:'flame', name:'شعلة النار',   price:450, kind:'flame',  dmg:1, cd:9,  range:104, col:'#ff8a1a', fire:true},
+  {id:'lava',  name:'مدفع الحمم',   price:650, kind:'ranged', speed:5.5, dmg:4, cd:42, col:'#ff4a0a', fire:true, splash:46, big:true},
+  {id:'phoenix',name:'قوس العنقاء', price:900, kind:'ranged', speed:9,  dmg:3, cd:24, col:'#ffb300', fire:true, pierce:2},
+  {id:'inferno',name:'مدفع الجحيم', price:1200,kind:'ranged', speed:7,  dmg:6, cd:55, col:'#ff2a00', fire:true, splash:64, big:true, pierce:1}
 ];
 const DEFAULT_KEYS = {left:['ArrowLeft','KeyA'], right:['ArrowRight','KeyD'], jump:['ArrowUp','KeyW','Space'], attack:['KeyX','KeyJ']};
 // Image credits (all from Wikimedia Commons, free licences). Shown in the game under "المصادر".
@@ -56,6 +61,16 @@ const CREDITS = [
   {level:"رشيد", title:"ROSETTA SUNRISE.jpg", author:"Hesham Farouk Ragab", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:ROSETTA_SUNRISE.jpg"},
   {level:"وادي النطرون", title:"Coptic monastery in Wadi El Natrun, Egypt.jpg", author:"The Eloquent Peasant", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Coptic_monastery_in_Wadi_El_Natrun,_Egypt.jpg"},
   {level:"بحيرة إدكو", title:"Lake idku.jpg", author:"Mhmd yassen", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Lake_idku.jpg"},
+  {level:"محطة الرمل", title:"Ramleh Station, Alexandria.jpg", author:"Abdelrhman 1990", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Ramleh_Station,_Alexandria.jpg"},
+  {level:"قلعة قايتباي", title:"Citadel of Qaitbay 014.JPG", author:"لا روسا", license:"CC BY-SA 3.0", url:"https://commons.wikimedia.org/wiki/File:Citadel_of_Qaitbay_014.JPG"},
+  {level:"مكتبة الإسكندرية", title:"Bibliotheca Alexandrina GLAM EGY 05.jpg", author:"Hassan Hamdy wahidy", license:"Public domain", url:"https://commons.wikimedia.org/wiki/File:Bibliotheca_Alexandrina_GLAM_EGY_05.jpg"},
+  {level:"المنتزه", title:"Alexandria-MontazahPalace.jpg", author:"ASaber91", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Alexandria-MontazahPalace.jpg"},
+  {level:"كورنيش الإسكندرية", title:"Egypt, Alexandria, The Corniche of Alexandria, Mediterranean Sea.jpg", author:"Vyacheslav Argenberg", license:"CC BY 4.0", url:"https://commons.wikimedia.org/wiki/File:Egypt,_Alexandria,_The_Corniche_of_Alexandria,_Mediterranean_Sea.jpg"},
+  {level:"مرسى مطروح", title:"One of Marsa Matrouh's beaches.jpg", author:"NADERVISUALS", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:One_of_Marsa_Matrouh's_beaches.jpg"},
+  {level:"شاطئ عجيبة", title:"Agaiba Beach, Marsa Matrouh00 (66).jpg", author:"لا روسا", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Agaiba_Beach,_Marsa_Matrouh00_(66).jpg"},
+  {level:"سيدي عبد الرحمن", title:"Beach in Sidi Abdel Rahman.jpg", author:"Safe My Edit", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Beach_in_Sidi_Abdel_Rahman.jpg"},
+  {level:"سيوة", title:"Palm trees in Siwa oasis.jpg", author:"Ghada M. Elshazly", license:"CC BY-SA 4.0", url:"https://commons.wikimedia.org/wiki/File:Palm_trees_in_Siwa_oasis.jpg"},
+  {level:"صحراء مطروح", title:"Qism Moursy Matrouh, Matrouh Governorate, Egypt - panoramio.jpg", author:"Mujaddara", license:"CC BY-SA 3.0", url:"https://commons.wikimedia.org/wiki/File:Qism_Moursy_Matrouh,_Matrouh_Governorate,_Egypt_-_panoramio.jpg"},
 ];
 const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.jpg', desouk:'bg_desouk.jpg', burullus:'bg_burullus.jpg',
   tanta:'bg_tanta.jpg', samannoud:'bg_samannoud.jpg', kafrzayat:'bg_kafrzayat.jpg', mahalla:'bg_mahalla.jpg', nile:'bg_nile.jpg',
@@ -64,7 +79,9 @@ const PHOTOS = { fuwwah:'bg_fuwwah.jpg', baltim:'bg_baltim.jpg', city:'bg_city.j
   zagazig:'bg_zagazig.jpg', bilbeis:'bg_bilbeis.jpg', ramadan10:'bg_ramadan10.jpg', sanelagar:'bg_sanelagar.jpg', sharqiaroad:'bg_sharqiaroad.jpg',
   banha:'bg_banha.jpg', shubra:'bg_shubra.jpg', khanka:'bg_khanka.jpg', qanater:'bg_qanater.jpg', nileqalyubia:'bg_nileqalyubia.jpg',
   shebin:'bg_shebin.jpg', sadat:'bg_sadat.jpg', village:'bg_village.jpg', canal:'bg_canal.jpg', nilemenoufia:'bg_nilemenoufia.jpg',
-  damanhour:'bg_damanhour.jpg', dawar:'bg_dawar.jpg', rashid:'bg_rashid.jpg', natrun:'bg_natrun.jpg', idku:'bg_idku.jpg' };
+  damanhour:'bg_damanhour.jpg', dawar:'bg_dawar.jpg', rashid:'bg_rashid.jpg', natrun:'bg_natrun.jpg', idku:'bg_idku.jpg',
+  alex_raml:'bg_alex_raml.jpg', alex_qaitbay:'bg_alex_qaitbay.jpg', alex_library:'bg_alex_library.jpg', alex_montazah:'bg_alex_montazah.jpg', alex_corniche:'bg_alex_corniche.jpg',
+  matrouh_city:'bg_matrouh_city.jpg', matrouh_agiba:'bg_matrouh_agiba.jpg', matrouh_sidi:'bg_matrouh_sidi.jpg', matrouh_siwa:'bg_matrouh_siwa.jpg', matrouh_desert:'bg_matrouh_desert.jpg' };
 
 const SOUND_CREDITS = [
   {name:'زقزقة عصافير', title:'Birds chirping in a garden.ogg', author:'Akum20', license:'CC0'},

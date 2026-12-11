@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 // captured before the game boots so the install button can use it later
-window.__bip = null;
+window.__bip = null; window.__errs = []; addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; if (window.__onBip) window.__onBip(); });
 </script>
 <style>
@@ -41,7 +41,19 @@ canvas{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;backgrou
 <script>
 const g=createGame(document.getElementById('c'));
 g.start();
-const _q = new URLSearchParams(location.search); if (_q.get('lv')) g.loadLevel(0, +_q.get('lv'));
+window.__g = g;
+// ---- معاملات للتجربة والتصوير (مش جزء من اللعب) ----
+const _q = new URLSearchParams(location.search);
+if (_q.get('coins')) g.save.coins = +_q.get('coins');
+if (_q.get('vol') !== null) { g.save.vol = +_q.get('vol'); }
+if (_q.get('unlock')) { const u = _q.get('unlock'); g.save.done = g.save.done || {}; g.save.unlocked = g.save.unlocked || {};
+  CHAPTERS.forEach((c,i) => { if (u === 'all' ? i < CHAPTERS.length : i < +u) { g.save.done[c.id] = true; g.save.unlocked[c.id] = c.levels.length; } }); }
+if (_q.get('wp')) { const w = WEAPONS.find(x => x.id === _q.get('wp')); if (w) { if (!g.save.weapons.includes(w.id)) g.save.weapons.push(w.id); g.save.wp = w.id; } }
+g.persist();
+if (_q.get('chapter') !== null && _q.get('lv') !== null) g.loadLevel(+_q.get('chapter'), +_q.get('lv'));
+else if (_q.get('lv')) g.loadLevel(0, +_q.get('lv'));
+if (_q.get('at')) g.teleport(+_q.get('at'));
+if (_q.get('screen')) g.go(_q.get('screen'));
 // ---- PWA: offline state + install prompt ----
 const standalone = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const syncNet = () => g.setOnline(navigator.onLine !== false);
@@ -50,8 +62,8 @@ addEventListener('online', () => { syncNet(); g.notify('النت رجع'); });
 addEventListener('offline', () => { syncNet(); g.notify('النت قطع - اللعبة شغالة من الذاكرة'); });
 const showInstall = () => { if (window.__bip && !standalone) g.setInstall(true); };
 window.__onBip = showInstall; showInstall();
-addEventListener('appinstalled', () => { window.__bip = null; g.setInstall(false); g.notify('اتثبتت! دور عليها في شاشة الهاتف'); });
-if ('serviceWorker' in navigator) {
+addEventListener('appinstalled', () => { window.__bip = null; window.__errs = []; addEventListener('error', function(e){ window.__errs.push(String(e.message)); }); g.setInstall(false); g.notify('اتثبتت! دور عليها في شاشة الهاتف'); });
+if ('serviceWorker' in navigator && !_q.get('nosw')) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(async () => {
     try {
       const keys = await caches.keys();

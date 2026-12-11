@@ -22,6 +22,7 @@ function drawHero(c, ch, x, y, S, pose) {
   const mood = P.mood || (P.atk > 0 ? 'angry' : 'normal');
   if (P.air && !P.win) { const k = Math.max(-0.12, Math.min(0.12, (P.vy||0)*0.01)); c.scale(1 - k*0.6, 1 + k); }
   if (P.hurt) c.rotate(Math.sin(t*0.9)*0.06);
+  if (P.sq) c.scale(1 + P.sq*0.22, 1 - P.sq*0.22); // انضغاط عند الهبوط وتمدد عند النطة
   // ground shadow
   c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 15, 3.5, 0, 0, 7); c.fill();
   c.translate(0, bob);

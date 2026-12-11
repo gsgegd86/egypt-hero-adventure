@@ -24,7 +24,19 @@ const SCENES = {
   dawar:{sky1:'#5fb0e8',sky2:'#dcefff',gr:'#7a6a4a',top:'#a89870'},
   rashid:{sky1:'#f2a24a',sky2:'#ffd9a0',gr:'#6a5a3a',top:'#c9a45c'},
   natrun:{sky1:'#bfe0f0',sky2:'#eef8ff',gr:'#b9a878',top:'#dcc99a'},
-  idku:{sky1:'#5a4a6a',sky2:'#d9a06a',gr:'#4a5a3a',top:'#6a8a4a'}
+  idku:{sky1:'#5a4a6a',sky2:'#d9a06a',gr:'#4a5a3a',top:'#6a8a4a'},
+  // الإسكندرية
+  alex_raml:{sky1:'#8ec5e8',sky2:'#eef6ff',gr:'#7a6a58',top:'#a89880',light:'day'},
+  alex_qaitbay:{sky1:'#4fa8e0',sky2:'#dff0ff',gr:'#8a7a5a',top:'#c9b48a',light:'day'},
+  alex_library:{sky1:'#6fb4e8',sky2:'#eaf6ff',gr:'#7a6f5a',top:'#b0a488',light:'day'},
+  alex_montazah:{sky1:'#7ec8f0',sky2:'#f0fbff',gr:'#5a8a4a',top:'#8ab86a',light:'day'},
+  alex_corniche:{sky1:'#ff9a6a',sky2:'#ffe2c0',gr:'#6a6a78',top:'#9a9aa8',light:'dusk'},
+  // مطروح
+  matrouh_city:{sky1:'#57c0f0',sky2:'#e8fbff',gr:'#d9c48a',top:'#f1e0a8',light:'day'},
+  matrouh_agiba:{sky1:'#3fb0e8',sky2:'#dff8ff',gr:'#c9b48a',top:'#e8d9a8',light:'day'},
+  matrouh_sidi:{sky1:'#4fc0ff',sky2:'#eafdff',gr:'#e0d0a0',top:'#f6ecc0',light:'day'},
+  matrouh_siwa:{sky1:'#f0b060',sky2:'#ffe8c0',gr:'#8a7a4a',top:'#b8a868',light:'dawn'},
+  matrouh_desert:{sky1:'#e89a4a',sky2:'#ffe0b0',gr:'#c9a468',top:'#e8cc94',light:'dusk'}
 };
 function artPoly(c, pts, col) { c.fillStyle = col; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i+1]); c.closePath(); c.fill(); }
 function artMosque(c, x, b, s, col, glow) {
@@ -104,13 +116,16 @@ function drawScene(c, theme, cam, t, VW, VH) {
   c.fillStyle = g; c.fillRect(0, 0, VW, VH);
   const wrap = (x, period) => ((x % period) + period) % period - 220;
   const B = 384; // ground top line
+  drawFarLayer(c, theme, cam, t, VW, B);
   const ph = photoFor(theme);
   if (ph) { // real photo backdrop (Wikimedia Commons), parallax
     const w = ph.width * B / ph.height, tw = 2 * w, tile = photoTile(theme, ph, w, B), off = -((cam*0.22) % tw);
     c.drawImage(tile, off, 0, tw, B); c.drawImage(tile, off + tw, 0, tw, B); if (off + 2*tw < VW) c.drawImage(tile, off + 2*tw, 0, tw, B);
     c.fillStyle = 'rgba(0,0,0,.0)'; c.fillRect(0, 0, VW, B);
     drawAmbient(c, theme, cam, t, VW, B);
+    drawNearLayer(c, theme, cam, t, VW, B, VH);
     const vg2 = c.createRadialGradient(VW/2, VH/2, VH*0.5, VW/2, VH/2, VW*0.7); vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = vg2; c.fillRect(0, 0, VW, VH);
+    dayLight(c, theme, VW, VH);
     return sc;
   }
   if (theme === 'burullus') {
@@ -142,11 +157,13 @@ function drawScene(c, theme, cam, t, VW, VH) {
     const bx = wrap(200 - cam*0.2 + t*0.3, 1200)+220; c.fillStyle = '#6b3a1e'; artPoly(c, [bx, B-4, bx+60, B-4, bx+48, B+8, bx+8, B+8], '#6b3a1e'); c.fillStyle = '#fff'; artPoly(c, [bx+30, B-4, bx+30, B-50, bx+58, B-6], '#f6f6f6');
   }
   drawAmbient(c, theme, cam, t, VW, B);
+  drawNearLayer(c, theme, cam, t, VW, B, VH);
   // atmosphere: horizon haze + soft sun glow + vignette
   const hz = c.createLinearGradient(0, B-120, 0, B+4); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, theme === 'burullus' ? 'rgba(120,80,160,.35)' : 'rgba(255,255,255,.35)');
   c.fillStyle = hz; c.fillRect(0, B-120, VW, 124);
   const vg = c.createRadialGradient(VW/2, VH/2, VH*0.45, VW/2, VH/2, VW*0.7); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)');
   c.fillStyle = vg; c.fillRect(0, 0, VW, VH);
+  dayLight(c, theme, VW, VH);
   return sc;
 }
 // ---- anime-style human character (22x30 hitbox, head drawn bigger) ----
@@ -193,11 +210,11 @@ function drawWeaponHeld(c, w, x, y, face, atkT) {
   c.restore();
 }
 function drawEnemyArt(c, e, t, camx) {
-  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 40;
+  const x = Math.round(e.x - camx), y = Math.round(e.y), k = (e.kind || 0) % 50;
   const pal = [['#e8913a','#a85a14'],['#3fb7a8','#1f7a70'],['#e5484d','#9a1f2a'],['#8d98a8','#4c5668'],['#4a8fe8','#2557a8'],
                ['#f7f7f2','#b9b9ab'],['#c9903f','#7a4a1e'],['#5fa8d3','#255e7a'],['#ffd400','#2a2a2a'],['#e8e0cc','#9a8f74'],
                ['#5fbb46','#226b1e'],['#2f7a52','#153f28'],['#f6f6f0','#a8a89c'],['#c2c93e','#5f6a12'],['#e79a3c','#8a4a12'],
-               ['#59b7d8','#1e5a7a'],['#e8603c','#8a2412'],['#ffffff','#a8b4c0'],['#e88ab8','#8a2a5a'],['#9a6ad8','#4a2a8a'],['#b98a4a','#6b4a1e'],['#f2d21e','#3a3a10'],['#6fae4a','#2a5a1a'],['#8a6a4a','#4a3018'],['#5a4a6a','#241a2a'],['#e0a34a','#8a5a1a'],['#c8ccd4','#6a7280'],['#6fc44a','#2a6a1e'],['#3ad0e0','#1a7a8a'],['#c25a2a','#6a2a10'],['#e05a2a','#7a2410'],['#7fae4a','#3a5a1a'],['#f0e2b0','#8a7a3a'],['#8a6a4a','#4a3018'],['#5a7a4a','#2a3a1a'],['#8a8f99','#3a3f4a'],['#f4f6f8','#9aa4b0'],['#7fbf5a','#2f5a1e'],['#5a3a8a','#2a1a4a'],['#d9b06a','#8a6a30']][k];
+               ['#59b7d8','#1e5a7a'],['#e8603c','#8a2412'],['#ffffff','#a8b4c0'],['#e88ab8','#8a2a5a'],['#9a6ad8','#4a2a8a'],['#b98a4a','#6b4a1e'],['#f2d21e','#3a3a10'],['#6fae4a','#2a5a1a'],['#8a6a4a','#4a3018'],['#5a4a6a','#241a2a'],['#e0a34a','#8a5a1a'],['#c8ccd4','#6a7280'],['#6fc44a','#2a6a1e'],['#3ad0e0','#1a7a8a'],['#c25a2a','#6a2a10'],['#e05a2a','#7a2410'],['#7fae4a','#3a5a1a'],['#f0e2b0','#8a7a3a'],['#8a6a4a','#4a3018'],['#5a7a4a','#2a3a1a'],['#8a8f99','#3a3f4a'],['#f4f6f8','#9aa4b0'],['#7fbf5a','#2f5a1e'],['#5a3a8a','#2a1a4a'],['#d9b06a','#8a6a30'],['#ffffff','#9aa8b8'],['#7a4aa8','#3a1a5a'],['#e8a03a','#8a5a14'],['#4aa8d8','#1a5a7a'],['#f06a3a','#8a2a10'],['#c8b06a','#6a5a2a'],['#8a5a3a','#4a2a18'],['#d9c08a','#8a7a4a'],['#3a3a4a','#16161e'],['#a83a2a','#5a1a10']][k];
   if (!e.alive) { if (e.sq < 20) { c.fillStyle = pal[0]; c.fillRect(x-2, y+18, e.w+4, 6); c.fillStyle = pal[1]; c.fillRect(x-2, y+22, e.w+4, 2); } return; }
   const w = Math.sin(t*0.3)*2, d = Math.sign(e.vx) || 1, bob = Math.sin(t*0.2+e.x)*1.2;
   c.save(); c.translate(x+13, y+12+bob);
@@ -451,6 +468,76 @@ function drawEnemyArt(c, e, t, camx) {
     c.fillStyle = pal[0]; c.beginPath(); c.ellipse(d*11, -10, 5.4, 4.4, 0, 0, 7); c.fill();
     c.fillStyle = pal[1]; for (const lx of [-7, -1, 5, 9]) c.fillRect(lx, 4, 2.6, 8+(Math.abs(lx)%3));
     eyes(1); c.fillStyle = pal[1]; c.beginPath(); c.arc(d*15, -10, 1.6, 0, 7); c.fill();
+  } else if (k === 40) { // نورس الميناء (الإسكندرية)
+    body(12, 10);
+    const fl = Math.sin(t*0.35)*6;
+    c.fillStyle = 'rgba(250,250,255,.95)'; c.beginPath(); c.moveTo(-2, -2); c.quadraticCurveTo(-16, -8-fl, -24, 2-fl); c.quadraticCurveTo(-12, 2, -2, 4); c.fill();
+    c.beginPath(); c.moveTo(2, -2); c.quadraticCurveTo(16, -8+fl, 24, 2+fl); c.quadraticCurveTo(12, 2, 2, 4); c.fill();
+    c.fillStyle = '#f2b93a'; c.beginPath(); c.moveTo(12, 2); c.lineTo(22, 5); c.lineTo(12, 8); c.fill();
+    eyes(2);
+  } else if (k === 41) { // قنفذ بحري
+    body(12, 12);
+    c.strokeStyle = pal[1]; c.lineWidth = 2;
+    for (let q = 0; q < 12; q++) { const a = q*0.52 + Math.sin(t*0.1)*0.1; c.beginPath(); c.moveTo(Math.cos(a)*9, Math.sin(a)*9); c.lineTo(Math.cos(a)*17, Math.sin(a)*17); c.stroke(); }
+    c.fillStyle = '#2a2a3a'; c.beginPath(); c.arc(-4, -2, 2.4, 0, 7); c.fill(); c.beginPath(); c.arc(4, -2, 2.4, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-5, -3, 1.4, 1.4); c.fillRect(3, -3, 1.4, 1.4);
+  } else if (k === 42) { // قط الميناء
+    body(13, 10);
+    c.fillStyle = pal[0]; c.beginPath(); c.moveTo(-9, -9); c.lineTo(-10, -19); c.lineTo(-2, -11); c.fill();
+    c.beginPath(); c.moveTo(9, -9); c.lineTo(10, -19); c.lineTo(2, -11); c.fill();
+    c.strokeStyle = pal[1]; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-12, 4); c.quadraticCurveTo(-22, 0+Math.sin(t*0.2)*4, -18, -10); c.stroke();
+    c.fillStyle = '#2a2a2a'; c.beginPath(); c.arc(-5, -3, 2.6, 0, 7); c.fill(); c.beginPath(); c.arc(5, -3, 2.6, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-6, -4, 1.5, 1.5); c.fillRect(4, -4, 1.5, 1.5);
+    c.fillStyle = '#f2a0a0'; c.beginPath(); c.arc(0, 3, 2, 0, 7); c.fill();
+    c.strokeStyle = '#ddd'; c.lineWidth = 1; for (let q = -1; q <= 1; q += 2) { c.beginPath(); c.moveTo(q*4, 4); c.lineTo(q*12, 3); c.stroke(); }
+  } else if (k === 43) { // أخطبوط صغير
+    body(12, 11);
+    c.strokeStyle = pal[0]; c.lineWidth = 3.5;
+    for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(q*4, 6); c.quadraticCurveTo(q*6+Math.sin(t*0.2+q)*5, 13, q*7+Math.sin(t*0.2+q)*4, 18); c.stroke(); }
+    eyes(1);
+    c.fillStyle = '#fff'; for (const [px,py] of [[-5,-7],[4,-8]]) { c.beginPath(); c.arc(px, py, 1.4, 0, 7); c.fill(); }
+  } else if (k === 44) { // سمكة بالون
+    body(13, 13);
+    c.fillStyle = pal[1]; for (let q = 0; q < 8; q++) { const a = q*0.785; c.beginPath(); c.arc(Math.cos(a)*11, Math.sin(a)*11, 1.6, 0, 7); c.fill(); }
+    c.fillStyle = pal[1]; c.beginPath(); c.moveTo(-11, 0); c.lineTo(-20, -6+Math.sin(t*0.3)*2); c.lineTo(-20, 6-Math.sin(t*0.3)*2); c.fill();
+    eyes(1);
+  } else if (k === 45) { // عقرب صغير (مطروح)
+    body(11, 8);
+    c.strokeStyle = pal[1]; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-9, 2); c.quadraticCurveTo(-20, 0, -18, -10); c.stroke();
+    c.fillStyle = pal[1]; c.beginPath(); c.arc(-18, -12, 3, 0, 7); c.fill();
+    c.strokeStyle = pal[1]; c.lineWidth = 1.8;
+    for (let q = -1; q <= 1; q++) { c.beginPath(); c.moveTo(q*5, 6); c.lineTo(q*8-6, 13); c.stroke(); }
+    c.beginPath(); c.moveTo(7, 0); c.lineTo(15, -4+Math.sin(t*0.25)*2); c.stroke();
+    eyes(2);
+  } else if (k === 46) { // ثعبان الرمل
+    body(13, 7);
+    c.strokeStyle = pal[0]; c.lineWidth = 4; c.beginPath(); c.moveTo(-10, 3);
+    for (let q = 1; q <= 5; q++) c.lineTo(-10 - q*5, 3 + Math.sin(t*0.25 + q)*4);
+    c.stroke();
+    c.fillStyle = '#f2e0a0'; c.beginPath(); c.ellipse(6, 1, 6, 3, 0, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(9, -1, 1.6, 0, 7); c.fill();
+    c.strokeStyle = '#e04040'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(12, 3); c.lineTo(19, 4+Math.sin(t*0.4)*3); c.stroke();
+  } else if (k === 47) { // جمل غاضب
+    body(14, 11);
+    c.fillStyle = pal[1]; c.beginPath(); c.arc(0, -7, 7, Math.PI, 0); c.fill();
+    c.fillStyle = pal[0]; c.beginPath(); c.roundRect(8, -12, 6, 14, 3); c.fill();
+    c.beginPath(); c.ellipse(13, -14, 6, 4, -0.2, 0, 7); c.fill();
+    c.fillStyle = '#2a2a2a'; c.beginPath(); c.arc(15, -15, 1.5, 0, 7); c.fill();
+    c.strokeStyle = pal[1]; c.lineWidth = 2.5; for (const lx of [-8, -2, 6, 11]) { c.beginPath(); c.moveTo(lx, 6); c.lineTo(lx, 13+Math.sin(t*0.3+lx)*2); c.stroke(); }
+  } else if (k === 48) { // فهد صحراوي
+    body(13, 9);
+    c.fillStyle = pal[0]; c.beginPath(); c.moveTo(-9, -8); c.lineTo(-11, -18); c.lineTo(-2, -10); c.fill();
+    c.beginPath(); c.moveTo(9, -8); c.lineTo(11, -18); c.lineTo(2, -10); c.fill();
+    c.fillStyle = 'rgba(60,40,20,.5)'; for (let q = 0; q < 5; q++) { c.beginPath(); c.arc(-8+q*4, 1+(q%2)*3, 1.6, 0, 7); c.fill(); }
+    c.strokeStyle = pal[1]; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-12, 4); c.quadraticCurveTo(-24, 2+Math.sin(t*0.2)*4, -20, -8); c.stroke();
+    eyes(2);
+  } else if (k === 49) { // خنفساء الصحراء
+    body(13, 9);
+    c.fillStyle = '#1a1a22'; c.beginPath(); c.ellipse(0, -1, 11, 7, 0, 0, 7); c.fill();
+    c.strokeStyle = '#5a5a6a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 6); c.stroke();
+    c.fillStyle = '#3a3a48'; c.beginPath(); c.arc(0, -10, 5, 0, 7); c.fill();
+    c.strokeStyle = '#1a1a22'; c.lineWidth = 2; for (let q = -1; q <= 1; q++) { c.beginPath(); c.moveTo(q*6, 5); c.lineTo(q*9-4, 12); c.stroke(); }
+    c.fillStyle = '#ffd400'; c.beginPath(); c.arc(-3, -11, 1.4, 0, 7); c.fill(); c.beginPath(); c.arc(3, -11, 1.4, 0, 7); c.fill();
   } else { // bandaged mummy
     body(12, 14);
     c.strokeStyle = '#cfc7ae'; c.lineWidth = 2.4;
@@ -597,6 +684,8 @@ function drawBossArt(c, b, t, camx, kind) {
   if (kind === 5) { drawCatfishBoss(c, b, t, x, y, w, h, flash); return; }
   if (kind === 6) { drawBuffaloBoss(c, b, t, x, y, w, h, flash); return; }
   if (kind === 7) { drawCrabBoss(c, b, t, x, y, w, h, flash); return; }
+  if (kind === 8) { drawKrakenBoss(c, b, t, x, y, w, h, flash); return; }
+  if (kind === 9) { drawScorpionBoss(c, b, t, x, y, w, h, flash); return; }
   c.save(); c.translate(x + w/2, y + h/2);
   const body = flash ? '#fff' : (b.enraged ? '#c0392b' : '#2e7d6b');
   c.scale(b.face || 1, 1);
@@ -703,6 +792,36 @@ function drawWeapon360(c, w, cx, cy, sc, ang, t) {
     c.fillStyle = w.col; c.fillRect(-wd/2, -L, wd, L*1.0);
     if (w.id === 'sword') { artPoly(c, [-wd/2,-L,0,-L-18,wd/2,-L], w.col); c.fillStyle = 'rgba(255,255,255,'+(0.35+0.3*sa)+')'; c.fillRect(-2, -L, 4, L); c.fillStyle = '#c9a227'; c.fillRect(-20, 0, 40, 8); c.fillStyle = '#6b3a1e'; c.fillRect(-4, 8, 8, 26); c.fillStyle = '#c9a227'; c.beginPath(); c.arc(0, 38, 7, 0, 7); c.fill(); }
     else { c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(wd/2-3, -L, 3, L); c.fillStyle = '#8a5a2a'; for (let i = 0; i < 4; i++) c.fillRect(-wd/2, -20-i*18, wd, 3); }
+  } else if (w.id === 'flame') { // شعلة النار: فوهة عريضة وخزان
+    c.scale(thin, 1);
+    c.fillStyle = '#2a2e36'; c.beginPath(); c.roundRect(-34, 2, 12, 18, 4); c.fill();
+    c.fillStyle = '#3a4048'; c.beginPath(); c.roundRect(-30, -9, 50, 18, 6); c.fill();
+    c.fillStyle = '#5a626e'; c.beginPath(); c.roundRect(-30, -9, 50, 6, 3); c.fill();
+    c.fillStyle = '#c9a227'; c.fillRect(-8, -11, 7, 22);
+    c.fillStyle = '#6a7280'; c.beginPath(); c.roundRect(18, -14, 14, 28, 5); c.fill();
+    c.fillStyle = '#2a2e36'; c.beginPath(); c.roundRect(24, -10, 8, 20, 4); c.fill();
+    c.fillStyle = 'rgba(255,140,30,.75)'; c.beginPath(); c.arc(30, 0, 4, 0, 7); c.fill();
+  } else if (w.id === 'lava' || w.id === 'inferno') { // مدفع الحمم / الجحيم
+    const big = w.id === 'inferno';
+    c.scale(thin, 1);
+    c.fillStyle = '#2a2e36'; c.beginPath(); c.roundRect(-40, big ? -4 : 0, 18, big ? 22 : 16, 4); c.fill();
+    const bg = c.createLinearGradient(0, -12, 0, 12); bg.addColorStop(0, '#7a828e'); bg.addColorStop(0.5, '#4a505a'); bg.addColorStop(1, '#2a2e36');
+    c.fillStyle = bg; c.beginPath(); c.roundRect(-26, big ? -14 : -11, big ? 62 : 54, big ? 26 : 20, 7); c.fill();
+    c.fillStyle = '#c9a227'; c.fillRect(-6, big ? -15 : -12, 6, big ? 28 : 22);
+    c.fillStyle = '#1a1d22'; c.beginPath(); c.roundRect(big ? 32 : 24, big ? -11 : -9, 12, big ? 22 : 18, 4); c.fill();
+    c.fillStyle = 'rgba(255,120,20,.9)'; c.beginPath(); c.arc(big ? 38 : 30, 0, big ? 7 : 5, 0, 7); c.fill();
+    if (big) { c.fillStyle = '#1a1d22'; c.beginPath(); c.roundRect(32, 10, 12, 8, 3); c.fill(); c.fillStyle = 'rgba(255,120,20,.75)'; c.beginPath(); c.arc(38, 14, 3, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,90,0,.5)'; c.fillRect(-24, big ? -12 : -9, 40, 3);
+  } else if (w.id === 'phoenix') { // قوس العنقاء
+    c.scale(thin, 1);
+    c.strokeStyle = '#8a4a1e'; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath(); c.arc(-6, 0, 34, -1.15, 1.15); c.stroke();
+    c.strokeStyle = '#c9a227'; c.lineWidth = 2.4;
+    c.beginPath(); c.arc(-6, 0, 34, -1.15, 1.15); c.stroke();
+    c.strokeStyle = 'rgba(255,170,60,.95)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-6 + 34*Math.cos(-1.15), 34*Math.sin(-1.15)); c.lineTo(-6 + 34*Math.cos(1.15), 34*Math.sin(1.15)); c.stroke();
+    c.fillStyle = '#ffcf4a'; c.beginPath(); c.moveTo(-24, 0); c.lineTo(-6, -3); c.lineTo(-6, 3); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,120,20,.8)'; c.beginPath(); c.arc(-14, 0, 3.4, 0, 7); c.fill();
   } else if (w.id === 'star') {
     c.rotate(t*0.05); c.scale(thin*0.6+0.4, 1);
     c.fillStyle = w.col; c.beginPath(); for (let i = 0; i < 8; i++) { const r = i%2 ? 16 : 50, an = i*Math.PI/4; c.lineTo(Math.cos(an)*r, Math.sin(an)*r); } c.closePath(); c.fill();
@@ -713,4 +832,306 @@ function drawWeapon360(c, w, cx, cy, sc, ang, t) {
     c.fillStyle = '#ff6a00'; for (let i = 0; i < 5; i++) { const an = t*0.08 + i*1.26; c.beginPath(); c.arc(Math.cos(an)*30*thin, Math.sin(an)*24 - 4, 7, 0, 7); c.fill(); }
   }
   c.restore();
+}
+
+// ================= 2.5D: طبقات العمق والضوء =================
+// بعيد: جبال وهضاب باهتة بتتحرك أبطأ من الكاميرا (parallax)
+function drawFarLayer(c, theme, cam, t, VW, B) {
+  const night = /nile|burullus|idku|alex_corniche|matrouh_desert/.test(theme);
+  const far = night ? 'rgba(70,64,120,.45)' : 'rgba(150,178,210,.42)';
+  const mid = night ? 'rgba(48,44,92,.5)' : 'rgba(120,150,185,.35)';
+  const span = VW + 700;
+  for (let i = 0; i < 7; i++) {
+    const x = (((i*260 - cam*0.07) % span) + span) % span - 350;
+    c.fillStyle = far; c.beginPath(); c.ellipse(x, B + 14, 230, 66 + (i%3)*22, 0, Math.PI, 0); c.fill();
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = (((i*310 - cam*0.15) % span) + span) % span - 350;
+    c.fillStyle = mid; c.beginPath(); c.ellipse(x, B + 18, 190, 40 + (i%2)*20, 0, Math.PI, 0); c.fill();
+  }
+}
+// قريب: نباتات وزرع في أطراف الشاشة بيمر أسرع من كل حاجة
+function drawNearLayer(c, theme, cam, t, VW, B, VH) {
+  const span = VW + 500;
+  c.save();
+  for (let i = 0; i < 9; i++) {
+    const x = (((i*190 - cam*0.62) % span) + span) % span - 250;
+    const sway = Math.sin(t*0.04 + i)*4;
+    c.fillStyle = 'rgba(14,20,26,.35)';
+    c.beginPath(); c.moveTo(x, VH + 6);
+    c.quadraticCurveTo(x + 6 + sway, VH - 34, x + 2 + sway*1.6, VH - 62 - (i%3)*10);
+    c.quadraticCurveTo(x + 16 + sway, VH - 30, x + 14, VH + 6);
+    c.fill();
+  }
+  // تعتيم بسيط على الأطراف عشان يحس إن في عمق
+  const gl = c.createLinearGradient(0, 0, 90, 0); gl.addColorStop(0, 'rgba(6,10,20,.22)'); gl.addColorStop(1, 'rgba(6,10,20,0)');
+  c.fillStyle = gl; c.fillRect(0, 0, 90, VH);
+  const gr = c.createLinearGradient(VW-90, 0, VW, 0); gr.addColorStop(0, 'rgba(6,10,20,0)'); gr.addColorStop(1, 'rgba(6,10,20,.22)');
+  c.fillStyle = gr; c.fillRect(VW-90, 0, 90, VH);
+  c.restore();
+}
+// ضوء النهار: شمس + تلوين دافي/بارد حسب وقت اليوم في المشهد
+function dayLight(c, theme, VW, VH) {
+  const sc = SCENES[theme] || SCENES.desouk, lt = sc.light || 'day';
+  const warm = lt === 'dusk' ? 0.30 : lt === 'dawn' ? 0.20 : 0.10;
+  const cool = lt === 'dusk' ? 0.10 : 0.06;
+  c.save();
+  const sun = c.createRadialGradient(VW*0.78, VH*0.16, 10, VW*0.78, VH*0.16, VH*0.9);
+  sun.addColorStop(0, 'rgba(255,240,200,'+(warm*1.5).toFixed(2)+')'); sun.addColorStop(1, 'rgba(255,240,200,0)');
+  c.globalCompositeOperation = 'lighter'; c.fillStyle = sun; c.fillRect(0, 0, VW, VH); c.globalCompositeOperation = 'source-over';
+  const tint = c.createLinearGradient(0, 0, VW, VH);
+  tint.addColorStop(0, 'rgba(255,200,120,'+warm.toFixed(2)+')'); tint.addColorStop(1, 'rgba(40,60,120,'+cool.toFixed(2)+')');
+  c.fillStyle = tint; c.fillRect(0, 0, VW, VH);
+  c.restore();
+}
+// ظل تحت الأجسام: بيصغر ويخف كل ما الجسم يبعد عن الأرض
+function contactShadow(c, x, y, w, groundY, alpha) {
+  const h = Math.max(0, groundY - y), k = Math.max(0.35, 1 - h/240);
+  c.save(); c.fillStyle = 'rgba(0,0,0,'+(alpha*k).toFixed(2)+')';
+  c.beginPath(); c.ellipse(x, groundY, w*0.55*k, 4.2*k, 0, 0, 7); c.fill(); c.restore();
+}
+
+// ================= أخطار جديدة =================
+// '!' نافورة نار - 'x' منشار دوار - 'V' صخرة بتقع
+function ventOn(t, tx) { return ((t + tx*23) % 210) < 78; }
+function sawPos(t, tx) { return Math.sin((t + tx*47) * 0.019) * 26; }
+function drawHazard(c, ch, sx, sy, t, st) {
+  if (ch === '!') {
+    const cyc = (t + st.tx*23) % 210, on = cyc < 78, pre = cyc >= 50 && cyc < 78, ph = cyc / 78;
+    c.save();
+    // قاعدة معدنية ثابتة عشان الخطر يبان على أي صورة
+    c.fillStyle = 'rgba(12,14,20,.55)'; c.beginPath(); if (c.roundRect) c.roundRect(sx+1, sy+20, 30, 14, 5); else c.rect(sx+1, sy+20, 30, 14); c.fill();
+    c.fillStyle = '#4a4f5a'; c.beginPath(); if (c.roundRect) c.roundRect(sx+4, sy+22, 24, 9, 4); else c.rect(sx+4, sy+22, 24, 9); c.fill();
+    c.fillStyle = '#23262e'; for (let i = 0; i < 4; i++) c.fillRect(sx+7+i*6, sy+24, 3, 5);
+    // جمر متوهج دايماً
+    const eg = c.createRadialGradient(sx+16, sy+26, 1, sx+16, sy+26, 16);
+    eg.addColorStop(0, 'rgba(255,190,80,'+(on ? .95 : .55)+')'); eg.addColorStop(1, 'rgba(255,90,0,0)');
+    c.fillStyle = eg; c.beginPath(); c.arc(sx+16, sy+26, 16, 0, 7); c.fill();
+    if (pre) { // تنبيه صغير قبل ما ينفث
+      const pr = 2 + (cyc-50)*0.35;
+      c.fillStyle = 'rgba(255,200,90,.75)'; c.beginPath(); c.arc(sx+16, sy+24, pr, 0, 7); c.fill();
+    }
+    if (on) {
+      const hgt = 52 + Math.sin(t*0.35)*22 + ph*26;
+      const gl = c.createRadialGradient(sx+16, sy+20-hgt*0.4, 4, sx+16, sy+20-hgt*0.4, hgt*0.9);
+      gl.addColorStop(0, 'rgba(255,170,60,.55)'); gl.addColorStop(1, 'rgba(255,60,0,0)');
+      c.fillStyle = gl; c.beginPath(); c.arc(sx+16, sy+20-hgt*0.4, hgt*0.9, 0, 7); c.fill();
+      const g = c.createLinearGradient(0, sy+26, 0, sy+26-hgt);
+      g.addColorStop(0, 'rgba(255,245,170,.98)'); g.addColorStop(0.4, 'rgba(255,150,25,.9)'); g.addColorStop(1, 'rgba(220,40,0,0)');
+      c.fillStyle = g; c.beginPath();
+      c.moveTo(sx+4, sy+27); c.quadraticCurveTo(sx+0+Math.sin(t*0.4)*4, sy+8, sx+10, sy+26-hgt);
+      c.quadraticCurveTo(sx+16, sy+2, sx+22, sy+26-hgt*0.8);
+      c.quadraticCurveTo(sx+32+Math.sin(t*0.5)*4, sy+10, sx+28, sy+27); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,225,.85)';
+      for (let i = 0; i < 4; i++) { const fy = sy+22 - ((t*1.9 + i*38) % (hgt*0.9)); c.fillRect(sx+9+((i*7+t/3)%16), fy, 3, 4); }
+    }
+    c.restore();
+  } else if (ch === 'x') {
+    const off = sawPos(t, st.tx), cx = sx + 16 + off, cy = sy + 16;
+    c.save(); c.fillStyle = 'rgba(20,24,34,.45)'; c.beginPath(); if (c.roundRect) c.roundRect(sx+2, sy+26, 28, 7, 3); else c.rect(sx+2, sy+26, 28, 7); c.fill(); c.restore();
+    c.save(); c.translate(cx, cy);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 22, 15, 4, 0, 0, 7); c.fill();
+    c.rotate(t*0.28);
+    const g2 = c.createRadialGradient(-4, -4, 2, 0, 0, 20); g2.addColorStop(0, '#f2f6fb'); g2.addColorStop(0.6, '#b9c2cc'); g2.addColorStop(1, '#6b7480');
+    c.fillStyle = g2; c.beginPath();
+    for (let i = 0; i < 16; i++) { const a = i*Math.PI/8, r = i%2 ? 13 : 21; c.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
+    c.closePath(); c.fill();
+    c.fillStyle = '#4a525c'; c.beginPath(); c.arc(0, 0, 8, 0, 7); c.fill();
+    c.fillStyle = '#e0e6ee'; c.beginPath(); c.arc(-3, -3, 3.4, 0, 7); c.fill();
+    c.restore();
+  } else if (ch === 'V') {
+    const r = st.rock;
+    c.save();
+    const ry = r ? r.y : sy;
+    if (!(r && r.gone)) {
+      if (r && r.st === 'shake') { const sh = Math.sin(t*0.9)*2; c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(sx+16, sy+34, 15, 4, 0, 0, 7); c.fill(); }
+      const jx = (r && r.st === 'shake') ? Math.sin(t*0.9)*2 : 0;
+      c.fillStyle = '#5a5348'; c.beginPath(); c.ellipse(sx+16+jx, ry+16, 16, 14, 0.2, 0, 7); c.fill();
+      c.fillStyle = '#8a8278'; c.beginPath(); c.ellipse(sx+12+jx, ry+12, 9, 7, 0.2, 0, 7); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(sx+21+jx, ry+21, 6, 5, 0, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+}
+
+// ================= أسلحة النار: الرسم والمعاينة =================
+function drawFireball(c, x, y, r, t, col, seed) {
+  seed = seed || 0;
+  const g = c.createRadialGradient(x, y, r*0.15, x, y, r*1.5);
+  g.addColorStop(0, '#fffbe0'); g.addColorStop(0.35, '#ffd24a'); g.addColorStop(0.62, col || '#ff7a1a'); g.addColorStop(1, 'rgba(200,30,0,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r*1.5, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,240,190,.9)';
+  for (let i = 0; i < 4; i++) { const a = t*0.22 + i*1.7 + seed; c.beginPath(); c.arc(x + Math.cos(a)*r*0.5, y + Math.sin(a)*r*0.5, r*0.22, 0, 7); c.fill(); }
+}
+function drawFlameJet(c, x, y, len, dir, t) {
+  c.save(); c.translate(x, y); c.scale(dir || 1, 1);
+  // طبقات اللهب: قلب أبيض، برتقالي، أحمر خارجي
+  const layers = [
+    {col: 'rgba(210,50,0,.55)', sp: 26, ln: 1.0},
+    {col: 'rgba(255,140,20,.85)', sp: 18, ln: 0.86},
+    {col: 'rgba(255,225,120,.95)', sp: 10, ln: 0.6},
+    {col: 'rgba(255,255,235,.95)', sp: 5, ln: 0.32}
+  ];
+  for (const L of layers) {
+    const wob = Math.sin(t*0.5)*3;
+    c.fillStyle = L.col; c.beginPath();
+    c.moveTo(0, -4);
+    c.quadraticCurveTo(len*L.ln*0.5, -L.sp - wob, len*L.ln, -2 - wob*0.5);
+    c.quadraticCurveTo(len*L.ln*0.55, L.sp*0.6 + wob, 0, 4);
+    c.closePath(); c.fill();
+  }
+  // شرارات
+  c.fillStyle = 'rgba(255,210,120,.9)';
+  for (let i = 0; i < 4; i++) { const px = (t*2.2 + i*27) % (len*0.9), py = Math.sin(t*0.5 + i*2)*10; c.fillRect(px, py, 3, 3); }
+  c.restore();
+}
+// معاينة السلاح في المتجر: السلاح نفسه + طلقة/شعلة حقيقية بتتحرك
+function drawWeaponPreview(c, w, cx, cy, sc, t, opts) {
+  const o = opts || {}, ang = o.ang === undefined ? (t*0.6)%360 : o.ang;
+  const card = o.layout === 'card';
+  const wx = card ? cx - 38*sc : cx - 30*sc;
+  drawWeapon360(c, w, wx, cy, sc*(card ? 0.78 : 0.9), ang, t);
+  const ex = cx + (card ? 40 : 46)*sc;
+  c.save(); c.translate(ex, cy - 2*sc);
+  if (w.kind === 'flame') {
+    drawFlameJet(c, -6*sc, 0, (44 + Math.sin(t*0.25)*8)*sc, 1, t);
+  } else if (w.id === 'lava' || w.id === 'inferno') {
+    const r = (w.id === 'inferno' ? 13 : 11) * sc;
+    drawFireball(c, 6*sc + Math.sin(t*0.1)*4, 0, r, t, w.col, 1);
+    if (w.id === 'inferno') { drawFireball(c, -14*sc, -9*sc, r*0.5, t+7, w.col, 2); drawFireball(c, 24*sc, 9*sc, r*0.5, t+13, w.col, 3); }
+  } else if (w.id === 'phoenix') {
+    c.save(); c.rotate(-0.06);
+    c.fillStyle = '#ffcf4a'; c.beginPath(); c.moveTo(-6*sc, -2*sc); c.lineTo(26*sc, -2*sc); c.lineTo(26*sc, 2*sc); c.lineTo(-6*sc, 2*sc); c.closePath(); c.fill();
+    c.fillStyle = '#ff6a00'; c.beginPath(); c.moveTo(26*sc, 0); c.lineTo(36*sc, -4*sc); c.lineTo(36*sc, 4*sc); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,140,20,.8)'; c.lineWidth = 3*sc; c.beginPath(); c.moveTo(-6*sc, 0);
+    c.quadraticCurveTo(-18*sc, -7*sc + Math.sin(t*0.3)*4, -30*sc, 0 + Math.sin(t*0.4)*5); c.stroke();
+    c.restore();
+  } else if (w.id === 'fire') {
+    drawFireball(c, 2*sc, 0, 10*sc, t, w.col, 2);
+  } else if (w.kind === 'melee') {
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4*sc;
+    c.beginPath(); c.arc(-14*sc, 0, 26*sc, -0.85 + Math.sin(t*0.15)*0.15, 0.45 + Math.sin(t*0.15)*0.15); c.stroke();
+  } else {
+    c.save(); c.rotate(t*0.12); c.fillStyle = w.col;
+    c.beginPath(); for (let i = 0; i < 8; i++) { const r = (i%2 ? 6 : 15)*sc, a2 = i*Math.PI/4; c.lineTo(Math.cos(a2)*r, Math.sin(a2)*r); } c.closePath(); c.fill();
+    c.restore();
+  }
+  c.restore();
+}
+
+// ================= الوحوش الجديدة =================
+function drawKrakenBoss(c, b, t, x, y, w, h, flash) { // وحش عروس البحر: أخطبوط بمخالب
+  c.save(); c.translate(x + w/2, y + h/2); c.scale(b.face || 1, 1);
+  const skin = flash ? '#ffffff' : (b.enraged ? '#8a2a6a' : '#4a3a8a');
+  const skinL = flash ? '#ffffff' : (b.enraged ? '#c04a8a' : '#7a6ac8');
+  const dark = flash ? '#ffffff' : '#1c1436';
+  // أذرع مفرودة على الأرض
+  for (let i = -4; i <= 4; i++) {
+    const k = Math.abs(i);
+    const sw = Math.sin(t*0.09 + i*0.7) * (6 + k*2);
+    const ex = i*11 + sw, ey = h*0.62 + k*4;
+    c.strokeStyle = dark; c.lineWidth = 13; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(i*6, h*0.08);
+    c.quadraticCurveTo(i*14 + sw*0.5, h*0.34, ex, ey); c.stroke();
+    c.strokeStyle = skin; c.lineWidth = 9;
+    c.beginPath(); c.moveTo(i*6, h*0.08);
+    c.quadraticCurveTo(i*14 + sw*0.5, h*0.34, ex, ey); c.stroke();
+    c.fillStyle = skinL; c.beginPath(); c.arc(ex, ey, 4, 0, 7); c.fill();
+    c.fillStyle = dark; c.beginPath(); c.arc(ex + Math.sign(ex || 1)*4, ey + 2, 1.8, 0, 7); c.fill();
+  }
+  // الرأس + هالة
+  c.fillStyle = dark; c.beginPath(); c.ellipse(0, -8, w*0.46, h*0.48, 0, 0, 7); c.fill();
+  c.fillStyle = skin; c.beginPath(); c.ellipse(0, -8, w*0.42, h*0.44, 0, 0, 7); c.fill();
+  c.fillStyle = skinL; c.beginPath(); c.ellipse(-8, -18, w*0.2, h*0.14, -0.4, 0, 7); c.fill();
+  // عيون كبيرة غاضبة
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(s*w*0.17, -14, 12, 13, 0, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.ellipse(s*w*0.17 + 3, -13, 5.5, 7.5, 0, 0, 7); c.fill();
+    c.fillStyle = '#ff3a3a'; c.beginPath(); c.arc(s*w*0.17 + 4, -15, 2.2, 0, 7); c.fill();
+    c.strokeStyle = dark; c.lineWidth = 3; c.beginPath();
+    c.moveTo(s*w*0.17 - 11, -25); c.lineTo(s*w*0.17 + 11, -21 + (s < 0 ? 3 : -3)); c.stroke();
+  }
+  // منقار + نمش
+  c.fillStyle = dark; c.beginPath(); c.moveTo(-6, 2); c.lineTo(6, 2); c.lineTo(0, 14); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; for (const [px,py] of [[-16,4],[14,6],[-2,-30],[10,-28]]) { c.beginPath(); c.arc(px, py, 2.4, 0, 7); c.fill(); }
+  c.restore();
+}
+function drawScorpionBoss(c, b, t, x, y, w, h, flash) { // عقرب الصحراء
+  c.save(); c.translate(x + w/2, y + h/2); c.scale(b.face || 1, 1);
+  const body = flash ? '#fff' : (b.enraged ? '#a8321a' : '#3a2a20');
+  // الذيل
+  c.strokeStyle = body; c.lineWidth = 9; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-w*0.28, 2);
+  c.quadraticCurveTo(-w*0.62, -h*0.1 + Math.sin(t*0.1)*6, -w*0.5, -h*0.55);
+  c.stroke();
+  c.fillStyle = flash ? '#fff' : (b.enraged ? '#ff5a2a' : '#6a4a30');
+  c.beginPath(); c.moveTo(-w*0.5, -h*0.55); c.lineTo(-w*0.42, -h*0.78); c.lineTo(-w*0.56, -h*0.74); c.closePath(); c.fill();
+  // الجسم
+  c.fillStyle = body; c.beginPath(); c.ellipse(0, 4, w*0.38, h*0.34, 0, 0, 7); c.fill();
+  c.fillStyle = flash ? '#fff' : (b.enraged ? '#c84a2a' : '#5a4030');
+  c.beginPath(); c.ellipse(0, -6, w*0.24, h*0.2, 0, 0, 7); c.fill();
+  // المخالب
+  for (const s of [-1, 1]) {
+    const cl = Math.sin(t*0.12 + s)*3;
+    c.strokeStyle = body; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(s*w*0.26, -2); c.quadraticCurveTo(s*w*0.5, -8+cl, s*w*0.56, 2+cl); c.stroke();
+    c.fillStyle = flash ? '#fff' : (b.enraged ? '#e05a2a' : '#7a5a3a');
+    c.beginPath(); c.ellipse(s*w*0.58, 2+cl, 11, 8, s*0.3, 0, 7); c.fill();
+    c.fillStyle = body; c.beginPath(); c.moveTo(s*w*0.62, -2+cl); c.lineTo(s*w*0.72, 0+cl); c.lineTo(s*w*0.62, 5+cl); c.closePath(); c.fill();
+  }
+  // أرجل
+  c.strokeStyle = body; c.lineWidth = 4;
+  for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { c.beginPath(); c.moveTo(i*8, h*0.25); c.lineTo(i*12 + s*14, h*0.42 + Math.sin(t*0.2+i)*2); c.stroke(); }
+  // عيون
+  c.fillStyle = '#ffd400'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s*w*0.1, -10, 4, 0, 7); c.fill(); }
+  c.fillStyle = '#111'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s*w*0.1 + 1, -10, 1.8, 0, 7); c.fill(); }
+  c.restore();
+}
+
+// ================= شاشة البداية: خلفية مرسومة =================
+function drawHomeBackdrop(c, t, VW, VH) {
+  const g = c.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, '#0d1330'); g.addColorStop(0.45, '#2a2a5e'); g.addColorStop(0.72, '#c96a3a'); g.addColorStop(1, '#f2b25a');
+  c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  // نجوم
+  for (let i = 0; i < 60; i++) {
+    const x = (i*137.5) % VW, y = (i*71.3) % (VH*0.42), a = 0.25 + 0.55*Math.abs(Math.sin(t*0.02 + i));
+    c.fillStyle = 'rgba(255,255,240,'+a.toFixed(2)+')'; c.fillRect(x, y, 1.6, 1.6);
+  }
+  // قمر
+  const mg = c.createRadialGradient(VW*0.8, VH*0.2, 6, VW*0.8, VH*0.2, 90);
+  mg.addColorStop(0, 'rgba(255,250,225,.95)'); mg.addColorStop(0.25, 'rgba(255,240,200,.35)'); mg.addColorStop(1, 'rgba(255,220,160,0)');
+  c.fillStyle = mg; c.beginPath(); c.arc(VW*0.8, VH*0.2, 90, 0, 7); c.fill();
+  c.fillStyle = '#fff8e0'; c.beginPath(); c.arc(VW*0.8, VH*0.2, 22, 0, 7); c.fill();
+  // سحاب
+  for (let i = 0; i < 5; i++) {
+    const x = ((t*0.22 + i*260) % (VW+320)) - 160, y = 60 + (i%3)*34;
+    c.fillStyle = 'rgba(255,255,255,'+(0.07 + (i%2)*0.04).toFixed(2)+')';
+    c.beginPath(); c.ellipse(x, y, 70, 15, 0, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(x+34, y-9, 42, 13, 0, 0, 7); c.fill();
+  }
+  // أهرامات
+  const B = VH*0.74;
+  c.fillStyle = 'rgba(30,24,50,.85)';
+  artPoly(c, [VW*0.06, B, VW*0.20, B-108, VW*0.34, B], 'rgba(30,24,50,.85)');
+  artPoly(c, [VW*0.26, B, VW*0.38, B-138, VW*0.50, B], 'rgba(24,20,44,.9)');
+  artPoly(c, [VW*0.44, B, VW*0.53, B-84, VW*0.62, B], 'rgba(30,24,50,.85)');
+  // النيل
+  c.fillStyle = 'rgba(24,44,80,.75)'; c.fillRect(0, B, VW, VH-B);
+  for (let i = 0; i < 16; i++) {
+    const y = B + 6 + (i%6)*7, x = ((t*0.4 + i*97) % (VW+80)) - 40;
+    c.fillStyle = 'rgba(255,220,160,'+(0.10 + (i%3)*0.06).toFixed(2)+')'; c.fillRect(x, y, 26 + (i%4)*14, 1.6);
+  }
+  // نخيل
+  for (let i = 0; i < 5; i++) {
+    const x = 40 + i*180 + (i%2)*30;
+    artPalm(c, x, B + 4, 0.9 + (i%2)*0.2, 'rgba(16,14,32,.9)');
+  }
+  // ضباب دافي عند الأفق
+  const hz = c.createLinearGradient(0, B-70, 0, B+10);
+  hz.addColorStop(0, 'rgba(255,180,110,0)'); hz.addColorStop(1, 'rgba(255,190,120,.30)');
+  c.fillStyle = hz; c.fillRect(0, B-70, VW, 80);
+  const vg = c.createRadialGradient(VW/2, VH/2, VH*0.4, VW/2, VH/2, VW*0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
+  c.fillStyle = vg; c.fillRect(0, 0, VW, VH);
 }
